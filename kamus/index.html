@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamus Motif Kaudern</title>
+<meta name="claude:search" content="Landing page untuk Kamus Motif Kaudern, kamus digital motif seni rupa Sulawesi Tengah yang digambar ulang sebagai vektor dari buku Art in Central Celebes (1944). Pengunjung melihat contoh motif, mencoba pembuat pola kecil, membaca isi kamus, lalu membuka kamusnya. Tampilan kuning ikat kepala kulit kayu dengan tinta hitam dan aksen merah, seperti halaman produk buku atau katalog pola.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product launch for a crafted cultural reference, confident and warm
+   IDEA a painted Bada head cloth (siga): flat yellow fields divided into squares, each square holding one motif in nompi black
+   PICTURE a cloth of motif squares in the hero, one drawn huge and changing; later a live pattern maker
+   COLOUR siga yellow #EDBA2C ground, nompi black ink, red #D94F43 accent, bark cream #FFF8E6 tiles; night = nompi ground, yellow stays
+   TYPE Plus Jakarta Sans 700 for titles, 400 for text: moderate proportions, easy to read
+   LAYOUT laptop: title column left, motif cloth right; phone: title, cloth, buttons; bands alternate yellow, white, cream, black */
+:root{color-scheme:light dark;--y:#EDBA2C;--r:#D94F43;--k:#1C1916;--cream:#FFF8E6;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1C1916,#F3EAD6);--sub:light-dark(#62594d,#b9ad98);--tile:light-dark(#FBF6EA,#221e18);--line:light-dark(#e3d8c3,#3a3329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px}
+p{margin:0 0 .8em}a{color:inherit}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:99px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid var(--k);cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--r);border-color:var(--r);color:#fff}.btn.pri:hover{background:#c0423a;border-color:#c0423a}
+.btn.ghost{background:transparent;color:var(--k)}.btn.ghost:hover{background:var(--k);color:#fff}
+:focus-visible{outline:3px solid var(--r);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--y);color:var(--k);padding:12px max(5vw,16px);position:sticky;top:0;z-index:30;border-bottom:2px solid var(--k)}
+.top .wrap{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.back{font-weight:700;font-size:15px;text-decoration:none;padding:9px 14px;border-radius:99px;background:var(--k);color:var(--y);white-space:nowrap}.back:hover{background:#000}
+.brand{font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;font-size:19px;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{display:block;width:26px;height:26px;background:var(--k);border-radius:3px;position:relative}
+.brand i::after{content:"";position:absolute;inset:8px;background:var(--r);transform:rotate(45deg)}
+.top nav{display:flex;gap:2px;flex-wrap:wrap}
+.top nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:99px}
+.top nav a:hover{background:rgba(28,25,22,.1)}
+.top .btn{min-height:42px;padding:0 16px;font-size:15px}
+@media(max-width:760px){.top nav{display:none}}
+</style>
+<header class="top"><div class="wrap">
+ <a class="back" href="../index.html">← Portofolio</a>
+ <a class="brand" href="#awal"><i></i>Kamus Motif Kaudern</a>
+ <nav aria-label="Bagian halaman"><a href="#isi">Isi kamus</a><a href="#pola">Coba pola</a><a href="#untuk">Untuk siapa</a><a href="#sumber">Sumber</a></nav>
+ <a class="btn pri" href="aplikasi.html">Buka kamus</a>
+</div></header>
+
+<style>
+.hero{background:var(--y);color:var(--k)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(38px,5vw,62px);line-height:1.05}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);margin:20px 0 26px;max-width:32em}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:32px;padding-top:20px;border-top:2px solid var(--k);font-size:15px;font-weight:600;line-height:1.3}
+.facts b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:clamp(24px,2.6vw,32px);line-height:1}
+.cloth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;background:var(--k);padding:8px;border-radius:4px;aspect-ratio:1.18}
+.cloth button{border:0;padding:0;background:var(--cream);border-radius:2px;position:relative;cursor:pointer;overflow:hidden}
+.cloth button svg{position:absolute;inset:14%;width:72%;height:72%}
+.cloth button[aria-pressed=true]{background:var(--r)}
+.cloth button:hover{background:#fff}
+.cloth button[aria-pressed=true]:hover{background:var(--r)}
+.cloth .big{grid-column:1/3;grid-row:1/4;background:var(--cream);position:relative;border-radius:2px;overflow:hidden}
+.cloth .big svg{position:absolute;inset:9% 10% 15%;width:80%;height:76%;transition:opacity .4s}
+.cloth .big .cap{position:absolute;left:12px;right:12px;bottom:10px;font-size:13px;font-weight:600;line-height:1.3}
+.cloth .stripe{grid-column:3/5;background:repeating-linear-gradient(90deg,var(--y) 0 14px,var(--r) 14px 28px,var(--k) 28px 32px);border-radius:2px}
+.cloth .k{fill:var(--k)}.cloth button[aria-pressed=true] .k{fill:#fff}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.cloth{max-width:640px}}
+@media(max-width:600px){.facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px}.cloth{gap:6px;padding:6px}}
+</style>
+<section class="band hero" id="awal"><div class="wrap">
+ <div>
+  <h1>Kamus Motif Kaudern</h1>
+  <p class="lead">Motif seni rupa Sulawesi Tengah dari buku <i>Art in Central Celebes</i> karya Walter Kaudern (1944), digambar ulang sebagai vektor dan diberi makna menurut Kaudern dan para informannya. Bisa dicari, dibaca, dan dipakai.</p>
+  <div class="cta"><a class="btn pri" href="aplikasi.html">Buka kamus</a><a class="btn ghost" href="#isi">Lihat isinya</a></div>
+  <div class="facts"><span><b>329</b>motif digambar ulang</span><span><b>12</b>kelompok makna</span><span><b>1917–20</b>ekspedisi Kaudern</span></div>
+ </div>
+ <div class="cloth" id="cloth" aria-label="Contoh motif dari kamus">
+  <div class="big" id="big"></div>
+  <div class="stripe" aria-hidden="true"></div>
+ </div>
+</div></section>
+
+<style>
+.feat .wrap>p{max-width:44em;margin-top:12px;color:var(--sub)}
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.fc{background:var(--tile);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.fc .ic{width:56px;height:56px;border-radius:4px;background:var(--y);display:grid;place-items:center}
+.fc .ic svg{width:34px;height:34px}
+.fc h3{font-size:19px;line-height:1.15}
+.fc p{font-size:15px;margin:0;color:var(--sub)}
+@media(max-width:1000px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.fg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band feat" id="isi"><div class="wrap">
+ <h2>Satu kamus, delapan cara membaca motif</h2>
+ <p>Isinya bukan sekadar galeri gambar. Setiap motif punya keterangan: apa yang digambar, di benda apa, dari daerah mana, dan rujukan plat atau gambar di buku aslinya supaya bisa dicek.</p>
+ <div class="fg">
+  <div class="fc"><div class="ic"><svg viewBox="0 0 34 34"><g fill="#1C1916"><rect x="2" y="2" width="13" height="13"/><rect x="19" y="2" width="13" height="13"/><rect x="2" y="19" width="13" height="13"/></g><rect x="19" y="19" width="13" height="13" fill="#D94F43"/></svg></div><h3>Katalog motif</h3><p>329 motif dalam 12 kelompok makna, dengan pencarian: kerbau, ayam, lipan, nama daerah, atau nomor plat.</p></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 34 34"><path d="M4 24 Q4 8 13 6 Q9 14 14 20Z M30 24 Q30 8 21 6 Q25 14 20 20Z" fill="#1C1916"/><rect x="2" y="28" width="30" height="3" fill="#D94F43"/></svg></div><h3>Panggung evolusi</h3><p>Geser penggaris dan lihat kepala kerbau berubah langkah demi langkah menjadi ornamen, mengikuti seri Kaudern.</p></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="#1C1916" stroke-width="3"/><circle cx="17" cy="17" r="4" fill="#D94F43"/></svg></div><h3>Anatomi petonoe</h3><p>Desain kunci Pl. LXVI No. 10 dibedah jadi enam bagian: tanduk, telinga berumbai, dahi dan belangnya, mata di luar kepala, moncong dan leher, serta “mata bertangkai”.</p></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 34 34"><g fill="#1C1916"><rect x="3" y="22" width="5" height="10"/><rect x="10" y="17" width="5" height="15"/><rect x="17" y="11" width="5" height="21"/></g><rect x="24" y="4" width="5" height="28" fill="#D94F43"/></svg></div><h3>Tangga ikat kepala</h3><p>Urutan siga laki-laki Toraja Poso menurut Kruyt (1912), dari <i>oela rompo</i> sampai figur manusia.</p></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 34 34"><g fill="#1C1916"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)"/><rect x="24" y="2" width="8" height="8" transform="rotate(45 28 6)"/><rect x="2" y="24" width="8" height="8" transform="rotate(45 6 28)"/><rect x="24" y="24" width="8" height="8" transform="rotate(45 28 28)"/></g><rect x="13" y="13" width="8" height="8" fill="#D94F43" transform="rotate(45 17 17)"/></svg></div><h3>Pembuat pola</h3><p>Ulangi satu motif menjadi bidang pola dan salin sebagai SVG untuk Illustrator, After Effects, atau Canva.</p></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 34 34"><g fill="none" stroke="#1C1916" stroke-width="3"><path d="M5 9h24M5 17h24M5 25h14"/></g><circle cx="26" cy="25" r="3.5" fill="#D94F43"/></svg></div><h3>Cara membaca motif</h3><p>Bidang yang dibagi, rupa yang jadi ornamen, mencari motif kunci, dan meragukan tafsir dengan sehat.</p></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 34 34"><rect x="6" y="3" width="22" height="28" rx="2" fill="#1C1916"/><rect x="10" y="9" width="14" height="3" fill="#EDBA2C"/><rect x="10" y="15" width="10" height="3" fill="#D94F43"/></svg></div><h3>Glosarium</h3><p>Istilah lokal seperti <i>koemoe</i>, <i>nompi</i>, <i>palape</i>, dan <i>tadoelako</i>, ditulis seperti di sumber supaya mudah dicari.</p></div>
+  <div class="fc"><div class="ic"><svg viewBox="0 0 34 34"><path d="M17 3 L31 17 L17 31 L3 17Z" fill="#1C1916"/><path d="M17 11 L23 17 L17 23 L11 17Z" fill="#D94F43"/></svg></div><h3>Bahan dan teknik</h3><p>Sepuluh teknik dari ukir sampai cor kuningan, serta siapa yang membuatnya: tangan laki-laki atau perempuan.</p></div>
+ </div>
+</div></section>
+
+<style>
+.pat{background:var(--tile)}
+.pw{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:24px;align-items:stretch}
+.pv{position:relative;min-height:440px;border-radius:6px;overflow:hidden;border:2px solid var(--k)}
+.pv svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-direction:column;gap:18px}
+.ctl .lab{font-size:14px;font-weight:700;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:0 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mo button{aspect-ratio:1;border:2px solid var(--line);background:var(--cream);border-radius:4px;cursor:pointer;position:relative;padding:0}
+.mo button svg{position:absolute;inset:12%;width:76%;height:76%}
+.mo button .k{fill:var(--k)}
+.mo button[aria-pressed=true]{border-color:var(--r);box-shadow:inset 0 0 0 2px var(--r)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw button[aria-pressed=true]{outline:3px solid var(--r);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--r);height:44px}
+.pnote{font-size:14px;color:var(--sub);margin:0}
+@media(max-width:860px){.pw{grid-template-columns:minmax(0,1fr)}.pv{min-height:320px}}
+</style>
+<section class="band pat" id="pola"><div class="wrap">
+ <h2>Coba pembuat polanya di sini</h2>
+ <p style="max-width:44em;margin-top:12px;color:var(--sub)">Versi kecil dari alat yang ada di kamus. Pilih motif, susunan, dan warna latar, lalu salin SVG-nya. Di kamus lengkap, semua 329 motif bisa dipakai.</p>
+ <div class="pw">
+  <div class="pv" id="pv" aria-label="Pratinjau pola"></div>
+  <div class="ctl">
+   <div><div class="lab">Motif</div><div class="mo" id="pm"></div></div>
+   <div><div class="lab">Susunan</div><div class="seg" id="pl"><button data-v="grid" aria-pressed="true">Grid</button><button data-v="drop" aria-pressed="false">Setengah langkah</button><button data-v="mirror" aria-pressed="false">Cermin</button></div></div>
+   <div><label class="lab" for="ps" style="display:block">Ukuran</label><input type="range" id="ps" min="60" max="200" value="110"></div>
+   <div><div class="lab">Latar</div><div class="sw" id="pb"></div></div>
+   <div class="cta"><button class="btn pri" id="pc" type="button">Salin SVG pola</button></div>
+   <p class="pnote" id="pmsg" aria-live="polite">Lima motif kepala kerbau dari diagram ukiran laki-laki, Fig. 64.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.for .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;border-top:2px solid var(--ink)}
+.for .c{padding:20px 20px 4px 0}
+.for .c+.c{padding-left:20px;border-left:1px solid var(--line)}
+.for b{font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;font-size:20px;display:block;line-height:1.15;margin-bottom:8px}
+.for p{font-size:15px;color:var(--sub)}
+@media(max-width:900px){.for .g{grid-template-columns:repeat(2,minmax(0,1fr))}.for .c:nth-child(3){padding-left:0;border-left:0}}
+@media(max-width:560px){.for .g{grid-template-columns:minmax(0,1fr)}.for .c,.for .c+.c{padding:18px 0 0;border-left:0}}
+</style>
+<section class="band for" id="untuk"><div class="wrap">
+ <h2>Untuk siapa kamus ini</h2>
+ <div class="g">
+  <div class="c"><b>Desainer dan perajin</b><p>Motif siap pakai sebagai vektor bersih, dengan konteks yang benar, untuk kain, kemasan, identitas, dan ruang.</p></div>
+  <div class="c"><b>Guru dan pelajar</b><p>Bahan muatan lokal Sulawesi Tengah: cara membaca motif, glosarium, dan cerita di balik setiap bentuk.</p></div>
+  <div class="c"><b>Peneliti dan pengarsip</b><p>Setiap keterangan mencantumkan nomor plat atau gambar, dan tingkat keyakinan Kaudern tetap dipertahankan.</p></div>
+  <div class="c"><b>Pembuat konten</b><p>Bahan cerita yang kaya untuk video, unggahan, dan pameran, dengan SVG yang langsung masuk ke After Effects.</p></div>
+ </div>
+</div></section>
+
+<style>
+.src{background:var(--k);color:#F3EAD6}
+.src .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.src p{color:#cfc4ae}
+.src .q{font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;font-size:clamp(22px,2.6vw,30px);line-height:1.15;color:var(--y);margin:18px 0 10px}
+.src ul{list-style:none;padding:0;margin:16px 0 0}
+.src li{padding:12px 0;border-top:1px solid #3a3329}
+.src li b{color:#F3EAD6;display:block}
+.src li span{color:#b9ad98;font-size:15px}
+@media(max-width:860px){.src .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band src" id="sumber"><div class="wrap">
+ <div>
+  <h2>Setia pada sumber, jujur soal batasnya</h2>
+  <p style="margin-top:14px">Kaudern menjelajah Sulawesi Tengah pada 1917–1920 dan mengumpulkan lebih dari seribu benda. Bukunya terbit di Göteborg pada 1944, setebal lebih dari 440 halaman dengan 271 gambar dan 68 plat berwarna, disunting Teres Kaudern dan Henry Wassén.</p>
+  <p>Kaudern sendiri berhati-hati soal makna. Karena itu kamus ini mengikuti tingkat keyakinannya: yang ia tulis pasti ditulis pasti, yang ia tulis mungkin ditulis mungkin.</p>
+  <div class="q">"Bagaimana saya bisa tahu apa yang dikerjakan perempuan?"</div>
+  <p style="font-size:15px">Jawaban seorang lelaki Kulawi ketika Kaudern bertanya makna pola di baju kulit kayu. Salah satu cerita yang ada di dalam kamus.</p>
+ </div>
+ <div>
+  <h3 style="color:var(--y)">Cara motif digambar ulang</h3>
+  <ul>
+   <li><b>Dari pindaian edisi 1944</b><span>Plat berwarna dan gambar hitam-putih dari eksemplar University of Michigan.</span></li>
+   <li><b>Lima tinta, dijejak satu per satu</b><span>Hitam, merah, kuning, hijau, biru, masing-masing menjadi kurva vektor, lalu disatukan dengan palet yang diseragamkan.</span></li>
+   <li><b>Rekonstruksi, bukan salinan</b><span>Setia pada bentuk di plat, tetapi goresan tangan dan tekstur kulit kayu disederhanakan. Untuk riset, rujuk plat aslinya.</span></li>
+   <li><b>Wilayah dan nama</b><span>"Toraja Utara" versi Kaudern berarti Paloe, Poso, dan Koro Toradja di Sulawesi Tengah, bukan kabupaten di Sulawesi Selatan.</span></li>
+  </ul>
+ </div>
+</div></section>
+
+<style>
+.end{background:var(--y);color:var(--k)}
+.end .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.end h2{font-size:clamp(28px,3.6vw,44px)}
+.end p{font-size:18px;margin:14px 0 0;max-width:34em}
+.end .cta{justify-content:flex-end}
+footer{background:var(--k);color:#b9ad98;font-size:15px;padding:28px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;align-items:center}
+footer b{color:#F3EAD6;font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;font-size:17px}
+footer a{color:#F3EAD6}
+@media(max-width:760px){.end .wrap{grid-template-columns:minmax(0,1fr)}.end .cta{justify-content:flex-start}}
+</style>
+<section class="band end"><div class="wrap">
+ <div><h2>Buka kamusnya dan mulai membaca motif</h2><p>Cari satu motif, ikuti perubahannya, lalu bawa polanya ke karya Anda.</p></div>
+ <div class="cta"><a class="btn pri" href="aplikasi.html">Buka kamus</a><a class="btn ghost" href="https://www.instagram.com/beforeafter_studio/">Tanya di Instagram</a></div>
+</div></section>
+<footer><div class="wrap">
+ <span><b>beforeAfter Studio</b> · Palu, Sulawesi Tengah</span>
+ <span>Instagram <a href="https://www.instagram.com/beforeafter_studio/">@beforeafter_studio</a> · <a href="../index.html">Portofolio beforeAfter Studio</a></span>
+ <span>Sumber: Kaudern, W. 1944. <i>Art in Central Celebes</i>. Göteborg.</span>
+</div></footer>
+
+<script>
+{
+const M=[
+{id:"k64_53",vb:"-6 -6 142 224",d:"M26.5,205C14.8,200 8.5,192.5 4.7,179.3C0.6,164.9 2,156.5 10.8,143.8C18.5,132.6 28.3,126.6 42.5,124.2C48.7,123.1 49.1,121.7 48.6,98.8C48.3,87.9 47.9,78.6 47.6,78.1C47.3,77.7 42.9,76.4 37.8,75.5C22.1,72.4 13.2,65.1 8.4,51.3C3.8,37.7 5.6,27 14.1,17.3C23.8,6.4 31.9,2.9 48.5,2.6C57.1,2.5 57.5,2.6 57.8,4.7C58,6.3 57.1,7.5 54.2,9.4C35,21.5 28.6,34.7 37.7,43.2C42.4,47.6 45.1,47.5 49.5,43C59.6,32.7 75.8,31.9 83.2,41.3L84.9,43.5L89.7,40.8C100.1,35.1 99.8,19.5 89.1,13C83.8,9.7 82.1,6.8 84,4.5C86.5,1.5 91.2,2.6 105,9.3C114.2,13.8 122.5,23.5 124.4,32.3C125.5,36.9 119.3,53.7 115.5,56.6C99.1,69.1 97.3,70.3 88.9,72.9C87,73.5 84.4,74 83.3,74C79.7,74 79.5,75.9 79.5,103.4L79.5,130.4L86.5,132.1C114.1,138.9 131.7,163.9 122.6,183.3C118.4,192 105.3,203.5 98.5,204.3C95.8,204.7 91.4,205.2 88.8,205.6C80.4,206.8 78.6,202.9 84.8,196.9C99,183.2 102.2,173.7 94.8,166.8C86.6,159.3 81.1,158.6 76.6,164.5C72.7,169.6 66.5,170.8 60.1,167.5C57.4,166.2 54.8,164.5 54.5,163.9C53.5,162.4 44.4,163.8 39.8,166.1C28.9,171.6 29,186 39.9,198.2C46.6,205.6 46.4,207.4 39,207.7C34.7,207.9 31.9,207.3 26.5,205Z"},
+{id:"k64_47",vb:"-6 -6 124 200",d:"M48.3,184.6C44.3,180.3 38.8,178.8 25.3,178.3C17.9,178 14.8,177.5 13.9,176.4C12.3,174.4 13.4,173.5 19.5,172.1C25.9,170.5 33.5,166.1 38.2,161.3C51.8,147.3 50.2,120.4 35.1,110.4C23.6,102.8 9.8,107.6 12.9,118.2C15,125 10.6,127.7 7,121.8C1.6,112.8 2.4,103.4 9.1,97.7C13.9,93.5 14,94 8.1,88.3C0.7,81.1 0.3,74.2 6.8,63.7C10.3,57.9 12.5,59 12.5,66.5C12.7,85 32.9,87.7 43.5,70.6C48.6,62.2 48.3,46.7 42.7,35.5C39.3,28.7 27.2,19.1 20.2,17.5C12.8,15.9 15.6,10.6 23.4,11.3C31.7,11.9 42.7,9.4 48.6,5.4C54.2,1.6 57.3,1.5 60.6,5.1C63.8,8.7 72.8,11.3 82,11.4C86.7,11.5 91.1,11.9 91.8,12.3C94,13.8 91.3,16.8 87.2,17.5C85.1,17.8 81.2,19.8 78.4,21.9C75.7,23.9 72.8,25.9 71.9,26.2C71.1,26.5 68.4,30 66,33.9C56.9,49 56.8,66.3 65.6,75.4C78.6,88.8 97.4,85.4 98.2,69.5C98.6,62 101.5,60.5 105,66.2C109.6,73.8 106.9,85 98.9,90.9L94.4,94.2L99.6,99.5C108.7,108.6 108.6,117.9 99.3,126.1C93.1,131.5 90.5,129 93.9,121C100.6,105.5 78.8,100.9 68.8,115.7C63.3,123.8 61.5,129.8 61.5,140C61.6,160.4 67.8,168.1 87,171.9C94.3,173.4 95.5,173.9 95.8,175.7C96.3,178.9 93.4,180 87.5,178.9C79.1,177.2 66.1,180.3 60.5,185.1C56,189.1 52.4,188.9 48.3,184.6ZM58.7,104C60.6,101.8 64.2,98.8 66.6,97.4C71.6,94.4 72,93.5 68.5,92.6C67.2,92.3 63.6,90 60.5,87.5C54,82.1 54.8,82.2 49.7,86.3C47.4,88.2 44,90.5 42.2,91.6C38.2,93.9 38.2,94.1 42.6,96.5C46.2,98.4 53,105.3 53,107C53,109.1 55.5,107.8 58.7,104Z"},
+{id:"k64_44",vb:"-6 -6 136 275",d:"M53,254.3C51.3,249.5 49.2,243 48.5,240C47.7,237 46.3,232 45.4,228.9L43.7,223.2L47.5,216.9C49.6,213.4 52.8,208.5 54.5,206L57.8,201.5L58.4,182L59,162.5L51.1,154.2C41.9,144.6 39.2,143.9 29.5,148.6C16,154.9 11.1,169.3 17.1,185C20.2,193 17.9,213.5 14,213.5C12.3,213.5 12.4,209.1 14.1,202.3C15.4,197.3 14.4,193.6 8.9,184.1C0,168.6 1,152.8 11.6,141.1L15.3,136.9L11.3,132.7C4.8,126 3.5,122.7 3.5,113C3.6,101.5 8,90.3 16.6,79.8C19.9,75.8 22.1,68 21.8,61.9C21.5,57.1 21.7,56.5 23.5,56.5C27,56.5 25.8,71.8 21.6,81.4C18.9,87.7 17,97.2 17,104.9C17,116.2 19.8,121.9 26.3,123.5C27.8,123.9 29.3,124.6 29.6,125.1C30.4,126.4 36.1,126.1 38.7,124.7C39.9,124 45.4,119.5 50.9,114.6L61,105.7L61,89.3L61,73L56.4,63.3C53.8,57.9 51.3,52.7 50.9,51.8C48.8,47.6 49.8,42.8 57.3,21C59.4,14.7 61.4,8.3 61.7,6.8C62.8,0.8 66.5,0.8 67.5,6.8C68.3,11.2 69.8,16.7 71,19.5C73.3,24.6 78,40.3 78.6,44.8C79.2,49.5 79,50.1 73.1,60.2C66.2,71.9 66.3,71.7 65.6,91.5L65.1,105.6L74.9,116.5C88.4,131.3 92.3,132.8 100.1,126.3C108.3,119.4 108.1,107.6 99.6,86.9C95.1,76 94.3,70.7 96.4,65.6C98.9,59.6 100.5,61.5 100.8,70.8L101.1,78.9L107.6,86.1C116.8,96.1 119,101.4 119,113.9C119,125.9 118,129.2 112.4,135C107.3,140.3 107.3,140.2 110.4,144.3C113.5,148.6 115.4,155.3 115.3,162.1C115.2,171.7 113.9,174.4 102,189.5L97.6,195.3L97.2,205.4C97,210.9 96.4,215.9 95.9,216.4C91.7,220.9 91.3,197 95.4,187.2C101.3,173.3 102.5,163 98.9,157C94.5,149.7 92.1,148 86.2,148C79.4,148 75.9,150 69.1,157.9L64,163.7L63.4,183.8L62.7,203.9L65.6,207.6C68.4,211.3 70.9,215.4 72.9,219.6C73.9,221.9 73.7,223.1 69.3,238C62.3,261.6 61.8,263 58.9,263C56.4,263 55.9,262.3 53,254.3ZM67.3,141.6C70.4,138.6 73,135.7 73,135C73,133.5 62.9,122 61.6,122C60.3,122 50,132.1 50,133.3C50,134.4 60.1,147 60.9,147C61.2,147 64.1,144.6 67.3,141.6Z"},
+{id:"k64_43",vb:"-6 -6 149 314",d:"M62.2,296.8C61.7,296.1 60.3,293.3 59.1,290.7C52.8,276.1 38.3,265.1 20.5,261.5C12.3,259.8 10,258.7 10,256.4C10,254.6 10.9,254.2 19.4,252C32.9,248.6 44,240.8 48.3,231.8C53.8,220.2 52.4,203.2 45.5,197.2C30.6,184.1 18.8,208.2 30.7,227.3C33.9,232.4 33.5,236.4 29.8,236.8C27.7,237.1 26,235.9 21.2,231.2C8.4,218.2 3.6,203.1 7.1,185.7C8.1,181 8,179.5 6.7,176.8C2.8,168.4 1.6,158 3,145.4C4,136.1 7.2,122.8 9,120.5C9.4,120 10.1,118.4 10.5,117C13.6,106.8 30.3,92.1 39.3,91.7C45.9,91.4 45.6,94.8 38.4,102.8C30.3,111.8 27.6,119.7 27.8,134.2C28,146.4 29.6,151.6 34.2,155.5C38.2,158.8 40.7,158.6 44.4,154.7C54.6,143.8 58.5,124 56,95.8C53.5,68.7 45.7,58.3 22,50.7C9.3,46.6 8.3,45.1 16.2,41.6C19.1,40.3 24,38.7 27,38C36.3,35.7 47.9,29.2 54.2,22.7C59.7,17 61,14.9 64.4,6.7C67.8,-1.7 73.4,0.7 78.9,13C83.8,23.9 104.5,41 112.9,41C115.7,41 117.2,43.3 116.1,46.2C114.8,49.5 113.2,50.6 108.1,51.4C96.6,53.2 82.9,66.4 79,79.5C76.1,89.6 76.1,124.1 79.1,136C81.3,144.5 90.2,156 94.6,156C98,156 102.7,153.2 105.9,149.1C115.6,136.8 109.7,110.5 94.2,97.5C90.8,94.7 90,91.3 92.5,90.4C99.8,87.5 118.2,101.8 125.5,116C136.3,137 135.5,159.8 123.6,175.3L119.9,180.2L121.4,184.1C123.6,189.5 123.4,197.6 120.9,204.6C119.8,207.8 118.6,211.5 118.3,212.8C117.2,217.3 102.7,227.9 99.3,226.6C97.8,226 97.5,219.4 98.9,218.6C102.8,216.2 105.1,204.7 102.8,199.3C99.9,192.5 97,191.6 89.5,195C76.4,201 72.3,219.1 80.4,234.7C83.7,241.1 93.8,247.7 104,250C112.7,252 114.2,252.7 113.8,255.3C113.6,257.1 112.7,257.6 109,258.1C99,259.6 86.2,266.6 79.7,274.3C74.5,280.3 70,288.3 70,291.4C70,296.3 64.7,299.9 62.2,296.8ZM69.9,249.7L64.9,244.6L59.8,249.7L54.7,254.9L59.6,259.3L64.4,263.7L69.7,259.2L74.9,254.7L69.9,249.7ZM69.6,185.8C70.8,183.2 73.2,180.4 76.2,178.2C81.9,174.2 81.9,174 77.6,170.7C75.8,169.3 72.6,165.6 70.6,162.5C67.2,157.5 65,156.2 65,159.3C64.9,161.9 58.7,170.2 55.4,172.2L51.8,174.3L56.4,178.2C58.9,180.3 61.9,183.9 63.1,186C66,191.1 67.2,191 69.6,185.8ZM74,50.1C75.9,48.1 78.6,45.7 80,44.7L82.5,43L79.5,40.7C77.9,39.5 75.1,36.9 73.3,35L70,31.6L65.2,36.1C62.6,38.6 59,41.3 57.2,42C53.1,43.6 53.2,44.1 58.1,47.6C60.4,49.2 63.4,52.2 64.8,54.4L67.3,58.4L68.9,56.1C69.8,54.8 72.1,52.1 74,50.1Z"},
+{id:"k64_46",vb:"-6 -6 156 255",d:"M71.3,236.8C70.8,236.1 69.8,233.5 69,231C65.8,220.1 57.8,211.5 46,206.4C40.1,203.8 38.3,203.6 26.5,203.4C15.3,203.2 13.5,202.9 13.2,201.5C12.5,198.5 14.9,197.6 24.7,197.2C41.9,196.5 59,188.2 59,180.4C59,179.5 60.1,177.5 61.5,175.8C63.6,173.4 64,171.8 64,166.8C64,150 43.1,149.9 40.4,166.8C39.8,170.5 40.1,171.1 44,175.4C49.3,181.1 49.1,183.5 43.3,183.4C38.3,183.3 32.5,179.7 27.8,173.7C21.4,165.7 23.4,149.9 31.9,140.9C35.7,137 35.9,137.6 30.3,134.8C22.5,131 16.7,124.4 15.2,118C10.7,97.8 17.2,84.5 34.8,77.9C37.6,76.9 38.4,76.9 39.7,78.3C41.2,79.8 41,80.3 36.6,85C28.7,93.4 27,100.7 31.2,108.1C35.6,116 43.9,118 53.4,113.5C61.5,109.6 63.4,106.4 63.8,94.9C64.8,71 50.7,59.7 16.5,56.9C-3.2,55.3 -3.6,52.5 15.6,51.1C22.1,50.6 29.3,49.4 31.5,48.5C44.4,43.4 54.9,36.1 62.6,26.9C66.3,22.5 67.9,18.3 69.4,9C70.3,3.5 70.8,2.5 72.5,2.5C74.1,2.5 74.6,3.4 75.1,7C77.4,21.8 90.6,37.7 107.5,46C116.1,50.2 117,50.4 128,50.9C138.6,51.5 139.5,51.7 139.5,53.5C139.5,55.3 138.3,55.6 125.5,56.8C103.6,58.8 94.4,62.6 86.8,72.6C82.6,78.2 82.6,78.3 81.6,90.1C80.7,101 80.8,102.3 82.6,105.6C86.1,112.4 93.5,114.7 102,111.6C108.4,109.3 113.5,96.8 110.6,90.8C109.7,89.1 109,86.7 109,85.4C109,84.1 107.6,81.5 105.9,79.6C102.2,75.4 102.8,74 108.1,74C119.8,74 131.1,89.8 131.1,106.1C131.2,119.6 126.3,127.3 113.6,133.9C110,135.7 107,137.5 107,137.7C107,138 109,140.1 111.4,142.5C119.2,150 119.8,159.9 113.4,171.5C110.2,177.2 101.3,182.3 98.6,180.1C96.4,178.3 96.6,176.4 99.3,172.7C103.8,166.7 104.5,163.5 102.5,158.4C98.4,147.6 88.5,148.6 84.6,160.3C82.6,166.3 82.6,167.8 84.6,173.7C89.2,187.1 107.4,197.6 125,196.8C131.5,196.5 132.5,196.7 132.8,198.3C133.2,200.4 132.9,200.5 120.3,201.9C96.9,204.6 81.8,215.2 76.7,232.6C75.3,237.5 73.2,239.2 71.3,236.8ZM76.9,202.6L80.2,199.2L76.9,195.1C75.1,192.8 73.4,191 73.1,191C72.4,191 66,198.6 66,199.4C66,200.1 72.3,205.9 73.1,206C73.4,206 75.1,204.5 76.9,202.6ZM76.6,140.9C78.2,139.2 80.6,137.4 82,136.8C84.4,135.9 84.4,135.8 79,131.1L73.5,126.3L68.3,130.8C62.2,136.1 62.2,135.7 67.8,140.4C73.1,144.8 72.9,144.7 76.6,140.9ZM84.9,51.1C83.6,50.2 80.6,47.8 78.3,45.7C76,43.5 73.7,42 73.3,42.2C72.9,42.3 69.2,45 65.1,48C58.6,52.8 58,53.6 59.6,54.5C60.6,55 64.1,58 67.4,61.1L73.3,66.7L80.3,59.6L87.3,52.6L84.9,51.1Z"}
+];
+const svg=(m,cls)=>`<svg viewBox="${m.vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="${cls||'k'}" d="${m.d}"/></svg>`;
+
+/* hero cloth */
+const cloth=document.getElementById('cloth'),big=document.getElementById('big');
+let cur=0,timer=null;
+const tiles=M.slice(1).concat(M.slice(0,1)).slice(0,4);
+const order=[0,1,2,3,4];
+cloth.insertAdjacentHTML('beforeend',M.slice(0,4).map((m,i)=>`<button type="button" data-i="${i}" aria-label="Tampilkan motif ${i+1}" aria-pressed="${i===0}">${svg(m)}</button>`).join(''));
+const btns=[...cloth.querySelectorAll('button')];
+const show=i=>{cur=i;big.innerHTML=svg(M[i])+`<div class="cap">Motif kepala kerbau, diagram ukiran Fig. 64</div>`;btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))};
+show(0);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const start=()=>{if(reduce)return;clearInterval(timer);timer=setInterval(()=>show((cur+1)%4),3600)};
+btns.forEach(b=>b.addEventListener('click',()=>{show(+b.dataset.i);clearInterval(timer)}));
+start();
+
+/* pattern maker */
+const pv=document.getElementById('pv'),pm=document.getElementById('pm'),pl=document.getElementById('pl'),ps=document.getElementById('ps'),pb=document.getElementById('pb'),pc=document.getElementById('pc'),msg=document.getElementById('pmsg');
+const BG=[["#EDBA2C","#1C1916","kuning siga"],["#FFF8E6","#1C1916","krem kulit kayu"],["#D94F43","#1C1916","merah"],["#1C1916","#EDBA2C","hitam nompi"]];
+const st={m:2,l:"drop",s:110,b:0};
+pm.innerHTML=M.map((m,i)=>`<button type="button" data-i="${i}" aria-label="Motif ${i+1}" aria-pressed="${i===st.m}">${svg(m)}</button>`).join('');
+pb.innerHTML=BG.map((b,i)=>`<button type="button" data-i="${i}" style="background:${b[0]}" aria-label="Latar ${b[2]}" aria-pressed="${i===st.b}"></button>`).join('');
+pl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.l)));
+let lastSVG='';
+const build=(W,H)=>{
+ const m=M[st.m],[bx,by,bw,bh]=m.vb.split(' ').map(Number),[bg,ink]=BG[st.b];
+ const cw=st.s,ch=Math.round(st.s*1.25),sc=Math.min(cw*.8/bw,ch*.82/bh);
+ const ox=(cw-bw*sc)/2-bx*sc,oy=(ch-bh*sc)/2-by*sc;
+ let u='';
+ const cols=Math.ceil(W/cw)+2,rows=Math.ceil(H/ch)+2;
+ for(let r=-1;r<rows;r++)for(let c=-1;c<cols;c++){
+  let x=c*cw,y=r*ch,f='';
+  if(st.l==='drop'&&(c&1))y+=ch/2;
+  if(st.l==='mirror'&&(c&1))f=` transform="translate(${x+cw} ${y}) scale(-1 1)"`;
+  if(st.l==='mirror'&&(r&1))f=` transform="translate(${(c&1)?x+cw:x} ${y+ch}) scale(${(c&1)?-1:1} -1)"`;
+  u+=f?`<use href="#mt"${f}/>`:`<use href="#mt" x="${x}" y="${y}"/>`;
+ }
+ const acc=st.b===2?'#EDBA2C':'#D94F43';
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><g id="mt"><rect x="${cw/2-3}" y="2" width="6" height="6" fill="${acc}" transform="rotate(45 ${cw/2} 5)"/><path fill="${ink}" transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${sc.toFixed(4)})" d="${m.d}"/></g></defs><rect width="${W}" height="${H}" fill="${bg}"/>${u}</svg>`;
+};
+const draw=()=>{const W=Math.max(200,Math.round(pv.clientWidth)),H=Math.max(200,Math.round(pv.clientHeight));lastSVG=build(W,H);pv.innerHTML=lastSVG};
+const ro=new ResizeObserver(draw);ro.observe(pv);
+const pick=(box,key,val)=>{box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===val)))};
+pm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.m=+b.dataset.i;pick(pm,'m',b);draw()});
+pb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.b=+b.dataset.i;pick(pb,'b',b);draw()});
+pl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.l=b.dataset.v;pick(pl,'l',b);draw()});
+ps.addEventListener('input',()=>{st.s=+ps.value;draw()});
+pc.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(lastSVG);msg.textContent='SVG pola sudah disalin. Tempel di Illustrator, After Effects, atau Canva.'}
+ catch(err){msg.textContent='Browser menolak menyalin otomatis. Coba lagi, atau salin pola dari kamus lengkap.'}
+});
+}
+</script>
+</body>
+</html>

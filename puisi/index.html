@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kata Bergerak</title>
+<meta name="claude:search" content="Kata Bergerak: mesin Teks Bergerak yang memotong puisi menjadi pita kata yang terus bergerak di kanvas. Judul dan isi puisi dianalisis menjadi bidang makna (air, angin, api, gempa, cahaya, waktu, cinta, sepi, tenun dan lainnya) untuk memilih satu dari 24 gerak seperti arus, hujan, pusaran, kawanan, tenun, asap, tumbuh atau rasi. Gerak bisa berevolusi sendiri, disimpan dan dipelajari dari pilihan pengguna, direkam sebagai video, dan disematkan di situs web lewat kode iframe. Puisi panjang tampil bergiliran beberapa pita sekaligus, dan resolusi pratinjau menyesuaikan diri supaya gerak tetap halus. Tampilan studio gelap dengan aksen merah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#101114;--ink:#f0efe9;--mu:#9a9ca3;--red:#ff604b;--pn:#16181d;--soft:#20232a;--line:#30333b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);margin:0}
+body{color:var(--ink);font:15px/1.5 Inter,Jost,system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:22px clamp(16px,3vw,44px) 16px;border-bottom:1px solid var(--line)}
+.hd h1{font-family:Jost,Inter,sans-serif;font-size:clamp(34px,5vw,56px);font-weight:700;letter-spacing:-.05em;line-height:.9}
+.hd h1 span{font-weight:400}
+.hd p{margin:0;max-width:56ch;color:#b9bbc0;font-size:14px}
+</style>
+<header class="hd">
+  <h1>kata <span>bergerak</span></h1>
+  <p>Teks Bergerak: puisi menjadi pita kata yang terus bergerak. Judul dibaca untuk memilih geraknya, gerak bisa berevolusi sendiri dan belajar dari pilihan Anda, lalu disematkan di web.</p>
+</header>
+
+<style>
+main{display:grid;gap:22px;padding:20px clamp(14px,2.4vw,36px) 40px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:1000px){main{grid-template-columns:minmax(330px,400px) minmax(0,1fr)}.stage{position:sticky;top:14px;order:2}.pnl{order:1}}
+.vit{background:#08090b;border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;place-items:center}
+#cv{display:block;max-width:100%;max-height:calc(100vh - 200px);width:auto;height:auto;border-radius:4px;cursor:crosshair;touch-action:none}
+.lab{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center}
+.play svg{width:20px;height:20px}
+.cap b{display:block;font-size:17px;font-weight:650}
+.cap span{color:var(--mu);font-size:13px}
+.btn{min-height:40px;border:1px solid #3a3d45;border-radius:6px;background:#1b1e24;color:#e6e6e2;padding:0 13px;cursor:pointer;font-size:13px}
+.btn:hover{background:#292d35}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b1e24;border:1px solid var(--red);color:#fff;padding:9px 14px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
+.toast.on{opacity:1}
+#elbl{display:none}
+body.embed .hd,body.embed .pnl,body.embed .lab{display:none!important}
+body.embed main{display:block;padding:0}
+body.embed .stage{position:fixed;inset:0}
+body.embed .vit{border:0;border-radius:0;padding:0;height:100%;background:transparent}
+body.embed #cv{width:100%;height:100%;max-height:none;border-radius:0}
+body.embed #elbl.on{display:block;position:fixed;right:10px;bottom:8px;font:500 11px Inter,sans-serif;color:rgba(128,128,128,.85);letter-spacing:.02em;pointer-events:none}
+</style>
+<main>
+  <section class="stage">
+    <div class="vit"><canvas id="cv" width="1920" height="1080" aria-label="Kanvas Teks Bergerak"></canvas></div>
+    <div class="lab">
+      <button class="play" id="pp" type="button" aria-label="Jeda"><svg viewBox="0 0 20 20"><path id="ppi" d="M4 2h4v16H4ZM12 2h4v16h-4Z" fill="currentColor"/></svg></button>
+      <div class="cap"><b id="now">Teks Bergerak</b><span id="nowd">Gerakkan kursor di kanvas untuk mengganggu pita kata.</span></div>
+      <button class="btn" id="go" type="button">Mulai ulang</button>
+    </div>
+  </section>
+  <div id="elbl">kata bergerak · beforeAfter Studio</div>
+
+<style>
+.pnl{display:grid;gap:14px}
+.sec{border:1px solid var(--line);border-radius:8px;background:var(--pn);padding:14px;display:grid;gap:12px}
+.sec h2{font-size:17px;text-transform:lowercase}
+.sec h2 i{font-style:normal;color:var(--red)}
+label{display:grid;gap:5px;font-size:12.5px;color:#a9abb1}
+input,select,textarea{background:#20232a;border:1px solid #3a3d45;border-radius:5px;padding:8px 9px;font-size:14px;color:var(--ink);min-height:38px}
+textarea{min-height:150px;resize:vertical;line-height:1.55}
+input[type=range]{accent-color:var(--red);padding:0;min-height:28px;border:0;background:none}
+input[type=color]{padding:3px;height:38px;cursor:pointer}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.smp{margin:0;font-size:12.5px;color:#8f9299;line-height:1.5}
+.chk{display:flex;align-items:center;gap:9px;min-height:32px;color:#ddd;font-size:13px}
+.chk input{width:16px;height:16px;min-height:0;accent-color:var(--red)}
+.ro{float:right;color:#e8e8e5;font-variant-numeric:tabular-nums}
+.read{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+</style>
+  <section class="pnl">
+    <div class="sec">
+      <h2>puisi</h2>
+      <div class="row">
+        <label>Judul<input id="ttl" value="kata-kata yang berjalan"></label>
+        <label>Penulis<input id="aut" value="nama penulis"></label>
+      </div>
+      <label>Isi, pisahkan bait dengan satu baris kosong
+<textarea id="txt" spellcheck="false">kata-kata ini berjalan sendiri
+mencari tempat untuk berhenti
+tapi angin selalu datang
+
+ada yang melingkar seperti ular
+ada yang diam di sudut
+menunggu disentuh
+
+huruf adalah benda kecil
+yang bisa tersesat
+dan kembali lagi</textarea></label>
+      <p class="smp">Contoh teks, ganti dengan puisi Anda.</p>
+    </div>
+
+<style>
+.ana-t{font-family:Jost,Inter,sans-serif;font-size:26px;font-weight:600;letter-spacing:-.04em;line-height:1.1;overflow-wrap:anywhere}
+.hits{display:flex;flex-wrap:wrap;gap:5px}
+.hit{font-size:12px;padding:3px 7px;border-radius:4px;background:#252830;color:#e8e8e5}
+.hit b{color:var(--red);font-weight:600}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:118px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:12.5px;color:#c9cbd0}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--red)}
+.bar s{text-decoration:none;color:var(--mu);text-align:right;font-variant-numeric:tabular-nums}
+.pick{border-left:3px solid var(--red);padding:8px 12px;background:#101216;border-radius:0 6px 6px 0}
+.pick b{display:block;font-size:20px;font-weight:650}
+.pick span{font-size:12.5px;color:#c3c5ca}
+.alts{display:flex;flex-wrap:wrap;gap:6px}
+.alt{border:1px solid #3a3d45;background:#1b1e24;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;min-height:32px}
+.alt.on{border-color:var(--red);color:#fff;background:#2a1e1c}
+.alt.lib{border-style:dashed}
+</style>
+    <div class="sec">
+      <h2>analisis <i>judul</i></h2>
+      <div class="ana-t" id="anaT"></div>
+      <div class="hits" id="anaHits"></div>
+      <div class="bars" id="anaBars"></div>
+      <div class="pick"><b id="anaPick"></b><span id="anaWhy"></span></div>
+      <div class="alts" id="anaAlts" aria-label="Gerak lain yang cocok"></div>
+      <label class="chk"><input type="checkbox" id="autoA" checked> Pilih gerak otomatis setiap judul atau isi berubah</label>
+      <label class="chk"><input type="checkbox" id="blend" checked> Campurkan gerak kedua bila maknanya kuat</label>
+    </div>
+
+<style>
+.mtools{display:flex;gap:8px}
+.mtools input{flex:1}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:340px;overflow:auto;padding:2px}
+.mc{border:1px solid #383b43;background:#101216;border-radius:6px;text-align:left;padding:9px;cursor:pointer;display:grid;gap:3px;min-height:64px}
+.mc:hover{border-color:#6a6d75}
+.mc.on{border-color:var(--red);background:#251c1b}
+.mc b{font-size:14px;font-weight:600}
+.mc small{font-size:12px;color:#a2a4aa;line-height:1.35}
+</style>
+    <div class="sec">
+      <h2>pustaka <i>gerak</i></h2>
+      <div class="mtools"><input id="mq" type="search" placeholder="Cari gerak: arus, hujan, tenun" aria-label="Cari gerak"></div>
+      <div class="mgrid" id="mgrid"></div>
+    </div>
+
+<style>
+.evo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#cfd1d6}
+.evo b{color:var(--red);font-variant-numeric:tabular-nums}
+.lib{display:grid;gap:5px;max-height:220px;overflow:auto}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:#1b1e24;border:1px solid #33363e;border-radius:6px;padding:6px 8px}
+.li b{font-size:13.5px;font-weight:600}
+.li small{display:block;font-size:12px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li button{min-height:32px;font-size:12px}
+.file{position:relative;display:inline-grid;place-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+    <div class="sec">
+      <h2>berkembang <i>sendiri</i></h2>
+      <p class="smp">Gerak adalah genom berisi sekitar 30 angka. Saat berkembang sendiri, genom bermutasi pelan dan berubah bentuk secara halus. Gerak yang Anda simpan menjadi pelajaran: kata-kata di judulnya diingat, sehingga judul serupa berikutnya memilih gerak itu.</p>
+      <label class="chk"><input type="checkbox" id="evo" checked> Biarkan gerak berkembang sendiri</label>
+      <div class="row">
+        <label>Mutasi tiap<select id="evoP"><option value="8">8 detik</option><option value="15" selected>15 detik</option><option value="30">30 detik</option><option value="60">1 menit</option></select></label>
+        <label>Besar mutasi <span class="ro" id="evoRv">12%</span><input type="range" id="evoR" min="0.03" max="0.4" step="0.01" value="0.12"></label>
+      </div>
+      <div class="evo" id="evoStat"></div>
+      <div class="read">
+        <button class="btn" id="mut" type="button">Mutasi sekarang</button>
+        <button class="btn red" id="like" type="button">Simpan dan pelajari</button>
+        <button class="btn" id="undo" type="button">Kembali</button>
+        <button class="btn" id="cl" type="button" hidden>Ciptakan gerak dengan Claude</button>
+      </div>
+      <div class="lib" id="libList"></div>
+      <div class="read">
+        <button class="btn" id="libEx" type="button">Unduh pustaka</button>
+        <label class="btn file">Muat pustaka<input type="file" id="libIm" accept=".json,application/json"></label>
+      </div>
+    </div>
+
+<style>
+details.sec summary{cursor:pointer;font-weight:650;font-size:17px;list-style:none}
+details.sec summary::after{content:" +";color:var(--red)}
+details.sec[open] summary::after{content:" −"}
+.tg h3{font-size:13px;color:var(--red);text-transform:uppercase;letter-spacing:.08em;margin:6px 0 2px}
+.tg .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+</style>
+    <details class="sec" id="tuneSec">
+      <summary>penyetel gerak</summary>
+      <p class="smp">Setiap angka genom gerak yang sedang berjalan. Ubahannya langsung terlihat dan bisa disimpan sebagai gerak baru.</p>
+      <label>Tepi kanvas<select id="edge"><option value="steer">Berbelok di tepi</option><option value="wrap">Tembus ke sisi lain</option><option value="bounce">Memantul</option><option value="respawn">Lahir kembali di hulu</option></select></label>
+      <div id="tune"></div>
+      <button class="btn" id="tuneReset" type="button">Kembalikan ke gerak terpilih</button>
+    </details>
+
+    <div class="sec">
+      <h2>tampilan</h2>
+      <div class="row">
+        <label>Huruf<select id="fnt"></select></label>
+        <label>Kapital<select id="cs"><option value="asli">Seperti ditulis</option><option value="kecil">huruf kecil</option><option value="besar">HURUF BESAR</option></select></label>
+      </div>
+      <div class="row">
+        <label>Ukuran huruf <span class="ro" id="szv">100%</span><input type="range" id="sz" min="0.5" max="2" step="0.05" value="1"></label>
+        <label>Kata per pita<select id="tbw"><option value="1">1 kata</option><option value="2">2 kata</option><option value="3" selected>3 kata</option><option value="4">4 kata</option><option value="6">Satu baris</option></select></label>
+      </div>
+      <label>Pita di layar sekaligus<select id="cap"><option value="0" selected>Otomatis: puisi panjang bergiliran</option><option value="16">16 pita, bergiliran</option><option value="24">24 pita, bergiliran</option><option value="36">36 pita, bergiliran</option><option value="60">60 pita, bergiliran</option><option value="-1">Semua sekaligus (berat untuk puisi panjang)</option></select></label>
+      <p class="smp" id="capInfo"></p>
+      <div class="row">
+        <label>Kecepatan <span class="ro" id="spdv">100%</span><input type="range" id="spd" min="0.2" max="2.5" step="0.05" value="1"></label>
+        <label>Energi <span class="ro" id="env">100%</span><input type="range" id="en" min="0" max="2" step="0.05" value="1"></label>
+      </div>
+      <div class="row">
+        <label>Warna pita yang terbangun<select id="exc"><option value="co">Biru</option><option value="ac">Aksen</option><option value="ink">Tetap</option></select></label>
+        <label>Latar visual<select id="bgv"><option value="polos">Polos</option><option value="butiran">Butiran film</option><option value="kertas">Kertas</option><option value="bintang">Langit bintang</option><option value="hujan">Hujan</option><option value="kabut">Kabut</option><option value="garis">Garis buku</option><option value="grid">Kotak-kotak</option><option value="titik">Titik halftone</option></select></label>
+      </div>
+      <div class="pal" id="pal"></div>
+      <div class="row">
+        <label>Latar<input type="color" id="cbg" value="#f4f3ee"></label>
+        <label>Huruf<input type="color" id="cink" value="#111111"></label>
+        <label>Aksen<input type="color" id="cac" value="#e2231a"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="ptr" checked> Kursor dan sentuhan mengganggu pita kata</label>
+      <label class="chk"><input type="checkbox" id="vig"> Vignet di tepi</label>
+    </div>
+<style>
+.pal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pal button{display:grid;gap:5px;padding:6px;border:1px solid transparent;border-radius:5px;background:#20232a;cursor:pointer;text-align:left;font-size:12px;min-height:40px}
+.pal button.on{border-color:var(--red)}
+.pal i{display:flex;height:14px;border-radius:3px;overflow:hidden}
+.pal i span{flex:1}
+</style>
+
+    <div class="sec">
+      <h2>ekspor</h2>
+      <div class="row">
+        <label>Format<select id="fmt"><option value="16:9">16:9 · 1920×1080</option><option value="9:16">9:16 · 1080×1920</option><option value="1:1">1:1 · 1080×1080</option><option value="4:5">4:5 · 1080×1350</option></select></label>
+        <label>Durasi video<select id="dur"><option value="15">15 detik</option><option value="30" selected>30 detik</option><option value="60">1 menit</option><option value="120">2 menit</option></select></label>
+      </div>
+      <div class="read">
+        <label class="btn file">Musik latar<input type="file" id="af" accept="audio/*,.mp3,.m4a,.wav"></label>
+        <button class="btn red" id="xv" type="button">Rekam video</button>
+        <button class="btn" id="xp" type="button">Simpan frame PNG</button>
+      </div>
+      <p class="smp" id="xst">Video direkam langsung dari awal selama durasi yang dipilih, bersama musik latar bila ada.</p>
+    </div>
+
+<style>
+#ecode{min-height:110px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#d8d9dc}
+.steps{margin:0;padding-left:18px;font-size:12.5px;color:#a9abb1;display:grid;gap:3px}
+</style>
+    <div class="sec">
+      <h2>sematkan di <i>web beforeAfter</i></h2>
+      <ol class="steps">
+        <li>Unggah file mesin ini (kata-bergerak.html) ke hosting web Anda.</li>
+        <li>Tulis alamatnya di kolom di bawah.</li>
+        <li>Salin kode lalu tempel di halaman web. Puisi, gerak, warna dan pustaka yang dipelajari ikut terbawa.</li>
+      </ol>
+      <label>Alamat file di web Anda<input id="host" value="https://alamat-web-anda.com/kata-bergerak.html" inputmode="url"></label>
+      <div class="row">
+        <label>Bentuk bingkai<select id="esz"><option value="16/9">Lebar 16:9</option><option value="9/16">Tegak 9:16</option><option value="1/1">Persegi 1:1</option><option value="4/5">4:5</option><option value="h600">Lebar penuh, tinggi 600 px</option></select></label>
+        <div><label class="chk"><input type="checkbox" id="eEvo" checked> Terus berkembang</label><label class="chk"><input type="checkbox" id="eLbl" checked> Label kecil beforeAfter</label></div>
+      </div>
+      <textarea id="ecode" readonly aria-label="Kode sematan"></textarea>
+      <div class="read"><button class="btn red" id="ecopy" type="button">Salin kode sematan</button><span class="smp" id="est"></span></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search),EMBED=Q.has('embed')||location.hash==='#embed';
+if(EMBED)document.body.classList.add('embed');
+const cv=$('cv'),X=cv.getContext('2d');
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=v=>{v=cl(v);return v*v*(3-2*v)},lp=(a,b,p)=>a+(b-a)*p;
+const mx=(a,b,p)=>a.map((v,i)=>v+(b[i]-v)*cl(p));
+const css=(c,a=1)=>`rgba(${c.map(Math.round).join(',')},${cl(a)})`;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const R=Math.random,RS=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* ---------- huruf & palet ---------- */
+const FONTS={jost:['Jost',500,'sans-serif','Geometris'],jostb:['Jost',700,'sans-serif','Geometris'],inter:['Inter',500,'sans-serif','Sans'],intert:['Inter Tight',800,'sans-serif','Sans'],space:['Space Grotesk',600,'sans-serif','Sans'],syne:['Syne',700,'sans-serif','Sans'],cormorant:['Cormorant Garamond',600,'serif','Serif'],playfair:['Playfair Display',600,'serif','Serif'],fraunces:['Fraunces',600,'serif','Serif'],ebg:['EB Garamond',500,'serif','Serif'],dmserif:['DM Serif Display',400,'serif','Serif'],bebas:['Bebas Neue',400,'sans-serif','Display'],anton:['Anton',400,'sans-serif','Display'],elite:['Special Elite',400,'monospace','Mesin tik'],spacemono:['Space Mono',400,'monospace','Mesin tik'],plexmono:['IBM Plex Mono',500,'monospace','Mesin tik'],caveat:['Caveat',600,'cursive','Tulisan tangan'],marker:['Permanent Marker',400,'cursive','Tulisan tangan']};
+const PAL={konkret:{n:'Konkret',bg:['#f4f3ee','#ebe9e2'],ink:'#111111',ac:'#e2231a',co:'#1f3fd1'},kertas:{n:'Kertas',bg:['#f1eadc','#e0d3bb'],ink:'#1f1814',ac:'#c23a14',co:'#2c5d8f'},abu:{n:'Abu studio',bg:['#d8d8d6','#cfcfcc'],ink:'#151515',ac:'#e2231a',co:'#2f6ad9'},malam:{n:'Malam biru',bg:['#060a17','#16223d'],ink:'#e6ecf7',ac:'#ffb347',co:'#7fb2ff'},bara:{n:'Bara',bg:['#0a0807','#19120f'],ink:'#efe6da',ac:'#ff6a1f',co:'#ffb36b'},indigo:{n:'Indigo lime',bg:['#1c1b6b','#2e2c9a'],ink:'#ffffff',ac:'#c6f432',co:'#c6f432'},mono:{n:'Monokrom',bg:['#000000','#121212'],ink:'#ffffff',ac:'#ff2e2e',co:'#9ec2ff'},laut:{n:'Laut',bg:['#021a1f','#06424a'],ink:'#dff7f2',ac:'#4fe3c1',co:'#7fd6ff'},senja:{n:'Senja',bg:['#1a0b1f','#5a1e2c'],ink:'#ffe9d6',ac:'#ff8c42',co:'#c9a0ff'}};
+let INK,EM,CO,BG0,BG1,LIGHT=false;
+const GREEN=[90,190,110];
+const loaded=new Set();
+function loadFont(k){const f=FONTS[k];if(!f||loaded.has(k))return Promise.resolve();return new Promise(res=>{const ln=document.createElement('link');ln.rel='stylesheet';ln.href=`https://fonts.googleapis.com/css2?family=${f[0].replace(/ /g,'+')}:wght@${f[1]}&display=swap`;ln.onload=()=>{document.fonts.load(`${f[1]} 100px "${f[0]}"`).catch(()=>{}).then(()=>{loaded.add(k);res()})};ln.onerror=()=>res();document.head.append(ln);setTimeout(res,4000)})}
+
+/* ---------- genom gerak ---------- */
+const PR={
+  sp:[0,3,'Kecepatan dasar','Laju'],turn:[0,3,'Liuk','Laju'],wf:[.1,2.5,'Ritme liuk','Laju'],curl:[-1,1,'Pilin','Laju'],free:[0,1,'Jatuh bebas','Laju'],
+  flow:[0,1.5,'Arus','Medan'],fsc:[.3,3,'Skala arus','Medan'],g:[0,2.5,'Gravitasi','Medan'],ga:[-180,180,'Arah gravitasi (derajat)','Medan'],tide:[0,1,'Pasang-surut','Medan'],vort:[-1.5,1.5,'Pusaran','Medan'],att:[0,1.5,'Tarikan pusat','Medan'],burst:[0,1.5,'Ledak berkala','Medan'],orb:[0,1.5,'Orbit','Medan'],sink:[0,1,'Tenggelam ke pusat','Medan'],quake:[0,1.5,'Gempa','Medan'],
+  lane:[0,1.5,'Jalur','Kelompok'],lanex:[0,2,'Laju jalur','Kelompok'],weave:[0,1,'Tenun','Kelompok'],flock:[0,1.5,'Kawanan','Kelompok'],sep:[0,1.5,'Jaga jarak','Kelompok'],lines:[0,1,'Garis rasi','Kelompok'],
+  wav:[0,.8,'Gelombang huruf','Huruf'],wavf:[.3,3,'Frekuensi gelombang','Huruf'],wavs:[0,5,'Laju gelombang','Huruf'],jit:[0,.12,'Getar','Huruf'],pulse:[0,.35,'Denyut','Huruf'],pulf:[.3,5,'Ritme denyut','Huruf'],fade:[0,1,'Timbul-tenggelam','Huruf'],grow:[0,1,'Tumbuh','Huruf'],upright:[0,1,'Tegak','Huruf'],
+  exr:[0,2,'Sering terbangun','Bangun'],exs:[0,6,'Daya bangun','Bangun'],ext:[0,4,'Liuk saat bangun','Bangun']
+};
+const BASE=Object.assign(Object.fromEntries(Object.keys(PR).map(k=>[k,0])),{sp:.22,turn:.25,wf:.4,fsc:1,ga:90,sep:.3,wavf:1,wavs:1.5,pulf:1.5,exr:.5,exs:4,ext:3,edge:'steer'});
+const MV={
+  mengapung:{n:'Mengapung',d:'Pita mengambang pelan; sesekali satu terbangun, melingkar, lalu tenang.',p:{}},
+  ular:{n:'Ular',d:'Pita terus melata dan melilit, kusut lalu terurai.',p:{sp:.6,turn:1.2,curl:.35,exr:1,exs:4.5,ext:3.2}},
+  arus:{n:'Arus',d:'Kata hanyut mengikuti arus tak terlihat, lalu muncul lagi dari hulu.',p:{sp:1.2,turn:.1,flow:1,exr:.2,exs:1.5,ext:.5,edge:'wrap',wav:.12,wavf:1.5}},
+  hujan:{n:'Hujan',d:'Pita jatuh miring seperti garis hujan dan terus berganti.',p:{sp:2.4,turn:.05,g:1.4,ga:96,edge:'respawn',exr:.1,exs:1,ext:.2}},
+  angin:{n:'Angin',d:'Kata tersapu ke satu arah dan berkibar.',p:{sp:2,turn:.15,g:1,ga:0,edge:'wrap',wav:.25,wavs:3,lane:.35,exs:2}},
+  pusaran:{n:'Pusaran',d:'Kata berputar mengelilingi pusat kanvas.',p:{sp:1.2,turn:.1,vort:1.1,orb:.9,sep:1,att:0,exr:.3}},
+  orbit:{n:'Orbit',d:'Pita beredar pada lingkaran-lingkaran seperti planet.',p:{sp:1,turn:0,orb:1,exr:.2,exs:1}},
+  gelombang:{n:'Gelombang',d:'Baris kata bergeser sementara gelombang menjalar di hurufnya.',p:{sp:.6,turn:0,lane:1,lanex:1,edge:'wrap',wav:.5,wavf:1.2,wavs:2.5,exr:.2,exs:1}},
+  kawanan:{n:'Kawanan',d:'Pita bergerak bersama seperti kawanan burung atau ikan.',p:{sp:1.4,turn:.4,flock:.7,sep:1.2,exr:.3,exs:1.5}},
+  magnet:{n:'Magnet',d:'Kata tertarik ke pusat, berdesakan, lalu terlontar.',p:{sp:1,turn:.3,att:.8,burst:1.2,sep:.6,exr:.3}},
+  napas:{n:'Napas',d:'Seluruh kata mengembang dan mengempis seperti dada yang bernapas.',p:{sp:.3,turn:.2,burst:.6,att:.4,pulse:.12,pulf:1.2,exr:.2}},
+  asap:{n:'Asap',d:'Kata naik, berpilin, dan memudar seperti asap.',p:{sp:.8,turn:.3,g:.7,ga:-90,flow:.6,fsc:2,edge:'respawn',fade:.8,wav:.15,exr:.2}},
+  tumbuh:{n:'Tumbuh',d:'Huruf tumbuh di ujung pita seperti sulur yang merambat naik.',p:{sp:.7,turn:.6,curl:.2,g:.5,ga:-90,grow:1,edge:'respawn',exr:.2}},
+  detak:{n:'Detak',d:'Kata berdenyut serempak seperti detak jantung.',p:{sp:.15,turn:.2,pulse:.25,pulf:4,burst:.3,exr:.1}},
+  gempa:{n:'Gempa',d:'Kanvas diguncang berkala; kata terlempar lalu mereda.',p:{sp:.2,turn:.2,quake:1,jit:.05,exr:.2}},
+  spiral:{n:'Spiral',d:'Kata berpilin masuk ke pusat lalu lahir lagi di tepi.',p:{sp:1,turn:.1,vort:.9,att:.9,sink:1,exr:.1}},
+  pantul:{n:'Pantul',d:'Pita melesat lurus dan memantul di dinding seperti bola biliar.',p:{sp:2.2,turn:0,edge:'bounce',exr:0}},
+  naik:{n:'Melayang naik',d:'Kata naik pelan seperti balon atau lampion.',p:{sp:.6,turn:.3,g:.8,ga:-90,edge:'respawn',wav:.1,exr:.2}},
+  gelisah:{n:'Gelisah',d:'Arah berubah-ubah tanpa tenang; huruf bergetar.',p:{sp:.8,turn:2.5,wf:2,jit:.04,exr:1.2,exs:2,ext:2}},
+  tenun:{n:'Tenun',d:'Pita bergerak di jalur yang saling bersilang seperti benang tenun.',p:{sp:1,turn:0,lane:1,lanex:1,weave:1,edge:'wrap',exr:.1,exs:1}},
+  rasi:{n:'Rasi',d:'Kata hampir diam, dihubungkan garis tipis seperti rasi bintang.',p:{sp:.12,turn:.1,vort:.08,lines:1,sep:1.2,pulse:.04,pulf:.6,exr:.2,exs:1}},
+  pasang:{n:'Pasang-surut',d:'Semua kata terdorong ke satu sisi lalu kembali, seperti air pasang.',p:{sp:.5,turn:.2,g:.8,ga:0,tide:1,exr:.2}},
+  hening:{n:'Hening',d:'Hampir tanpa gerak; kata timbul dan tenggelam pelan.',p:{sp:.06,turn:.15,fade:.6,exr:0,pulse:.02}},
+  jatuh:{n:'Jatuh',d:'Kata jatuh, menghantam dasar, dan memantul makin rendah.',p:{sp:1.5,turn:.1,g:2,ga:90,free:1,edge:'bounce',exr:.1,exs:1}}
+};
+const genOf=k=>Object.assign({},BASE,MV[k]?MV[k].p:{});
+const clampG=g=>{const o={};Object.entries(PR).forEach(([k,[a,b]])=>{const v=+g[k];o[k]=cl(isFinite(v)?v:BASE[k],a,b)});o.edge=['steer','wrap','bounce','respawn'].includes(g.edge)?g.edge:'steer';return o};
+function blendG(a,b,t){const o={};Object.keys(PR).forEach(k=>o[k]=lp(a[k],b[k],t));o.edge=t<.5?a.edge:b.edge;return o}
+function mutate(g,rate){
+  const o={...g};
+  Object.entries(PR).forEach(([k,[a,b]])=>{if(R()<.45){const gauss=(R()+R()+R()-1.5)*1.6;o[k]=cl(o[k]+gauss*(b-a)*rate,a,b)}});
+  if(R()<rate*.4)o.edge=['steer','wrap','bounce','respawn'][R()*4|0];
+  return o;
+}
+
+/* ---------- analisis judul ---------- */
+const FIELDS={
+  air:{n:'Air',k:'air hujan gerimis rinai sungai laut ombak gelombang arus banjir danau tetes tangis basah pantai samudra embun kali',m:{arus:3,hujan:3,gelombang:2,pasang:2}},
+  angin:{n:'Angin & udara',k:'angin badai topan udara hembus terbang sayap burung layang awan langit',m:{angin:3,naik:2,kawanan:2,mengapung:1}},
+  api:{n:'Api & panas',k:'api bara nyala unggun bakar panggang panas lilin obor asap abu hangus',m:{asap:3,naik:2,gelisah:1}},
+  bumi:{n:'Bumi & guncangan',k:'tanah bumi gempa guncang retak runtuh batu gunung likuefaksi tsunami lumpur longsor',m:{gempa:3,jatuh:2}},
+  cahaya:{n:'Cahaya & malam',k:'bintang bulan matahari cahaya terang sinar malam purnama rasi galaksi gelap',m:{rasi:3,orbit:2,hening:1}},
+  waktu:{n:'Waktu & putaran',k:'waktu jam detik hari tahun musim ulang kembali putar abadi masa kenang lalu nanti',m:{pusaran:3,orbit:2,spiral:2}},
+  cinta:{n:'Cinta & bersama',k:'cinta kasih sayang rindu peluk bersama kita kawin rumah keluarga pulang temu',m:{magnet:3,detak:2,kawanan:1,napas:1}},
+  sepi:{n:'Sepi & jarak',k:'sepi sendiri sunyi hening jauh pisah hilang diam kosong hampa asing',m:{hening:3,mengapung:2}},
+  gelisah:{n:'Gelisah & amarah',k:'gelisah takut cemas marah amuk resah kacau perang teriak benci dendam kutuk sumpah',m:{gelisah:3,ular:2,pantul:1}},
+  tumbuh:{n:'Tumbuh & alam',k:'tumbuh benih akar daun pohon bunga hutan lahir anak mekar subur tunas',m:{tumbuh:3,naik:1}},
+  jalan:{n:'Perjalanan',k:'jalan langkah kembara pergi musafir lari kereta kapal perahu layar sesat cari',m:{ular:2,arus:2,angin:1,kawanan:1}},
+  kain:{n:'Tenun & kain',k:'tenun kain benang serat kumpe sarung anyam rajut motif',m:{tenun:3,gelombang:1}},
+  tubuh:{n:'Tubuh & napas',k:'tubuh napas nadi darah dada detak jantung kulit tangan',m:{napas:3,detak:2}},
+  kota:{n:'Kota & mesin',k:'kota mesin raya beton listrik layar data kode jaringan sinyal',m:{pantul:2,gelombang:2,kawanan:1}},
+  runtuh:{n:'Jatuh & tenggelam',k:'jatuh gugur rontok turun luruh tumbang tenggelam karam',m:{jatuh:3,hujan:2}},
+  kata:{n:'Kata & huruf',k:'kata huruf puisi kalimat bahasa tulis baca suara bunyi benda',m:{mengapung:2,ular:1,rasi:1}}
+};
+const DW={hujan:'hujan',gerimis:'hujan',rinai:'hujan',tetes:'hujan',sungai:'arus',arus:'arus',kali:'arus',banjir:'arus',ombak:'gelombang',gelombang:'gelombang',laut:'pasang',pantai:'pasang',pasang:'pasang',angin:'angin',badai:'angin',topan:'angin',burung:'kawanan',ikan:'kawanan',sayap:'kawanan',terbang:'naik',awan:'naik',lampion:'naik',asap:'asap',api:'asap',unggun:'asap',bara:'gelisah',gempa:'gempa',guncang:'gempa',retak:'gempa',bintang:'rasi',rasi:'rasi',galaksi:'rasi',bulan:'orbit',planet:'orbit',matahari:'orbit',putar:'pusaran',pusar:'pusaran',pusaran:'pusaran',waktu:'spiral',jam:'orbit',tenun:'tenun',benang:'tenun',kain:'tenun',anyam:'tenun',akar:'tumbuh',tunas:'tumbuh',benih:'tumbuh',sulur:'tumbuh',jantung:'detak',detak:'detak',nadi:'detak',napas:'napas',jatuh:'jatuh',gugur:'jatuh',rontok:'jatuh',rindu:'magnet',peluk:'magnet',temu:'magnet',sepi:'hening',sunyi:'hening',hening:'hening',diam:'hening',ular:'ular',sesat:'ular',takut:'gelisah',cemas:'gelisah',resah:'gelisah',bola:'pantul',pantul:'pantul',mengapung:'mengapung',apung:'mengapung',kota:'pantul'};
+const STOP=new Set('dan yang di ke dari ini itu ada apa aku kau ia dia kita kami pun nya untuk dengan pada atau juga akan sudah telah tapi namun lagi bisa adalah seperti'.split(' '));
+const SUF=['nya','lah','kah','kan','an','i','ku','mu'],PRE=['meng','meny','mem','men','me','peng','peny','pem','pen','per','pe','ber','be','ter','te','di','ke','se'];
+function cands(word){
+  const s=norm(word),c=new Set();if(!s)return [];c.add(s);
+  const add=f=>{c.add(f);SUF.forEach(x=>{if(f.endsWith(x)&&f.length-x.length>=3)c.add(f.slice(0,-x.length))})};
+  [s].forEach(b=>{const fs=[b];SUF.forEach(x=>{if(b.endsWith(x)&&b.length-x.length>=3)fs.push(b.slice(0,-x.length))});fs.forEach(f=>{add(f);PRE.forEach(p=>{if(f.startsWith(p)&&f.length-p.length>=3){const r=f.slice(p.length);add(r);if(p==='meny'||p==='peny')add('s'+r);if(p==='mem'||p==='pem')add('p'+r);if(p==='men'||p==='pen')add('t'+r);if(p==='meng'||p==='peng')add('k'+r)}})})});
+  return [...c];
+}
+const FK={};Object.entries(FIELDS).forEach(([f,v])=>v.k.split(' ').forEach(w=>{(FK[w]=FK[w]||[]).push(f)}));
+const toks=s=>s.split(/[\s\-–—,.;:!?…"'()]+/).map(norm).filter(w=>w.length>2&&!STOP.has(w));
+const stem=w=>{const c=cands(w);return c.find(x=>FK[x])||c.slice().sort((a,b)=>a.length-b.length).find(x=>x.length>=3)||norm(w)};
+let ANA=null;
+function analyze(){
+  const tw=toks(cfg.title||''),bw=toks(cfg.text||''),hits=new Map(),fT={},fB={},dT={},dB={};
+  const add=(w,wt,fs,ds)=>{for(const c of cands(w)){const f=FK[c],d=DW[c];if(d)ds[d]=(ds[d]||0)+wt;if(f){f.forEach(k=>fs[k]=(fs[k]||0)+wt/f.length);const h=hits.get(w)||{w,f:f[0],wt:0};h.wt+=wt;hits.set(w,h);return}if(d)return}};
+  tw.forEach(w=>add(w,3,fT,dT));bw.forEach(w=>add(w,1,fB,dB));
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0),tT=sum(fT)+sum(dT),tB=sum(fB)+sum(dB);
+  const k=tT>0&&tB>0?Math.min(1,tT*.35/tB):1,fsc={...fT},dir={...dT};
+  Object.entries(fB).forEach(([f,v])=>fsc[f]=(fsc[f]||0)+v*k);Object.entries(dB).forEach(([m,v])=>dir[m]=(dir[m]||0)+v*k);
+  [...hits.values()].forEach(h=>{if(!tw.includes(h.w))h.wt*=k});
+  const ms={};Object.entries(fsc).forEach(([f,v])=>Object.entries(FIELDS[f].m).forEach(([m,wt])=>ms[m]=(ms[m]||0)+v*wt));
+  Object.entries(dir).forEach(([m,v])=>ms[m]=(ms[m]||0)+v*2.2);
+  const all=(cfg.title||'')+' '+(cfg.text||'');
+  if(/\?/.test(all))ms.gelisah=(ms.gelisah||0)+2;
+  if(/!/.test(cfg.title||''))ms.magnet=(ms.magnet||0)+2;
+  const rep=bw.length-new Set(bw).size;if(rep>=3)ms.gelombang=(ms.gelombang||0)+rep*.4;
+  const learned={},stems=[...tw.map(w=>[stem(w),3]),...bw.map(w=>[stem(w),1])];
+  stems.forEach(([s,wt])=>{const a=LIB.assoc[s];if(a)Object.entries(a).forEach(([id,v])=>{if(LIB.genomes.some(g=>g.id===id))learned[id]=(learned[id]||0)+v*wt*6})});
+  const cs=Object.entries(ms).map(([k,s])=>({type:'mv',key:k,name:MV[k].n,score:s}));
+  Object.entries(learned).forEach(([id,s])=>{const g=LIB.genomes.find(x=>x.id===id);cs.push({type:'lib',key:id,name:g.name,score:s})});
+  if(!cs.length)cs.push({type:'mv',key:'mengapung',name:MV.mengapung.n,score:1});
+  cs.sort((a,b)=>b.score-a.score);
+  const ftot=Object.values(fsc).reduce((a,b)=>a+b,0)||1;
+  const fields=Object.entries(fsc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>({k,n:FIELDS[k].n,p:v/ftot}));
+  ANA={tw,fields,hits:[...hits.values()].sort((a,b)=>b.wt-a.wt).slice(0,10),cands:cs.slice(0,7),learnedN:Object.keys(learned).length};
+  return ANA;
+}
+const fnameOf=c=>c.type==='lib'?'tersimpan':(Object.entries(FIELDS).find(([k,v])=>v.m[c.key])||[])[1]?.n||'';
+
+/* ---------- pustaka belajar ---------- */
+const LKEY='kp13.pustaka';
+let LIB={genomes:[],assoc:{}};
+try{const v=JSON.parse(localStorage.getItem(LKEY)||'null');if(v&&Array.isArray(v.genomes))LIB={genomes:v.genomes.map(g=>({...g,g:clampG(g.g)})),assoc:v.assoc||{}}}catch(e){}
+const saveLib=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LIB))}catch(e){}};
+function mergeLib(v){if(!v||!Array.isArray(v.genomes))return 0;let n=0;v.genomes.forEach(g=>{if(g&&g.id&&!LIB.genomes.some(x=>x.id===g.id)){LIB.genomes.push({id:String(g.id).slice(0,40),name:String(g.name||'gerak').slice(0,60),from:Array.isArray(g.from)?g.from.slice(0,12).map(String):[],gen:+g.gen||0,g:clampG(g.g||{})});n++}});Object.entries(v.assoc||{}).forEach(([w,o])=>{const a=LIB.assoc[w]=LIB.assoc[w]||{};Object.entries(o||{}).forEach(([id,s])=>a[id]=(a[id]||0)+(+s||0))});saveLib();return n}
+
+/* ---------- keadaan ---------- */
+let cfg={pal:'konkret'},W=1920,H=1080,G=genOf('mengapung'),GT=G,cur={type:'mv',key:'mengapung',name:'Mengapung'},hist=[],gen=0,evoT=0,tuned=false;
+let TB=[],ALL=[],CAP=0,ROLL=false,NEXT=0,RQ=1,QT=0,FE=16,t=0,play=!RM,last=0,shake=0,qT=3,ptrS={x:0,y:0,on:false,last:-9},capT=0,recording=false,onEnd=null;
+function readCfg(){cfg={...cfg,title:$('ttl').value,author:$('aut').value,text:$('txt').value,font:$('fnt').value,cs:$('cs').value,sz:+$('sz').value,tbw:+$('tbw').value,cap:+$('cap').value,spd:+$('spd').value,en:+$('en').value,exc:$('exc').value,bgv:$('bgv').value,cbg:$('cbg').value,cink:$('cink').value,cac:$('cac').value,ptr:$('ptr').checked,vig:$('vig').checked,fmt:$('fmt').value,dur:+$('dur').value,evo:$('evo').checked,evoP:+$('evoP').value,evoR:+$('evoR').value,autoA:$('autoA').checked,blend:$('blend').checked}}
+const fnt=s=>{const f=FONTS[cfg.font]||FONTS.jost;return `${f[1]} ${s}px "${f[0]}", ${f[2]}`};
+const caseOf=s=>cfg.cs==='besar'?s.toUpperCase():cfg.cs==='kecil'?s.toLowerCase():s;
+function applyPalette(){
+  const p=cfg.pal==='custom'?{bg:[cfg.cbg,null],ink:cfg.cink,ac:cfg.cac,co:null}:PAL[cfg.pal]||PAL.konkret;
+  BG0=hex(p.bg[0]);INK=hex(p.ink);EM=hex(p.ac);BG1=p.bg[1]?hex(p.bg[1]):mx(BG0,INK,.06);CO=p.co?hex(p.co):mx(EM,[60,110,230],.5);
+  const m=mx(BG0,BG1,.5);LIGHT=(m[0]*.3+m[1]*.59+m[2]*.11)>140;buildTex();
+}
+
+/* ---------- latar ---------- */
+let tex=null,grain=null;
+function buildTex(){
+  if(!grain){grain=document.createElement('canvas');grain.width=grain.height=256;const g=grain.getContext('2d'),id=g.createImageData(256,256);for(let i=0;i<id.data.length;i+=4){const v=R()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}g.putImageData(id,0,0)}
+  tex=null;const v=cfg.bgv;if(!['kertas','garis','grid','titik'].includes(v))return;
+  tex=document.createElement('canvas');tex.width=W;tex.height=H;const g=tex.getContext('2d'),u=Math.min(W,H)/1080;
+  if(v==='kertas'){for(let i=0;i<1400;i++){g.strokeStyle=css(INK,.03+R()*.04);g.lineWidth=.6+R();const x=R()*W,y=R()*H,a=R()*7,l=(8+R()*30)*u;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+R()*4,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}}
+  else if(v==='garis'){g.strokeStyle=css(INK,.09);g.lineWidth=2;for(let y=140*u;y<H;y+=64*u){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}g.strokeStyle=css(EM,.35);g.beginPath();g.moveTo(W*.08,0);g.lineTo(W*.08,H);g.stroke()}
+  else if(v==='grid'){g.strokeStyle=css(INK,.06);g.lineWidth=1.5;const s=60*u;for(let x=0;x<W;x+=s){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=s){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
+  else{g.fillStyle=css(INK,.1);const s=24*u;for(let y=s/2;y<H;y+=s)for(let x=((y/s|0)%2)*s/2;x<W;x+=s){g.beginPath();g.arc(x,y,u+5*u*Math.pow(y/H,1.6),0,7);g.fill()}}
+}
+function drawBG(ct){
+  const g0=X.createLinearGradient(0,0,0,H);g0.addColorStop(0,css(BG0));g0.addColorStop(1,css(BG1));X.fillStyle=g0;X.fillRect(0,0,W,H);
+  const v=cfg.bgv;if(tex)X.drawImage(tex,0,0);
+  if(v==='butiran'||v==='kertas'){X.save();X.globalAlpha=v==='kertas'?.05:(LIGHT?.08:.06);X.globalCompositeOperation=LIGHT?'multiply':'screen';X.translate(-(R()*256|0),-(R()*256|0));X.fillStyle=X.createPattern(grain,'repeat');X.fillRect(0,0,W+256,H+256);X.restore()}
+  else if(v==='bintang'){X.fillStyle=css(INK);for(let i=0;i<170;i++){X.globalAlpha=(.25+.6*RS(i+40))*(.55+.45*Math.sin(ct*(.8+RS(i)*2.5)+i));X.beginPath();X.arc(RS(i)*W,RS(i+500)*H,1+RS(i+90)*2.2,0,7);X.fill()}X.globalAlpha=1}
+  else if(v==='hujan'){X.strokeStyle=css(INK,.12);X.lineWidth=2;X.beginPath();for(let i=0;i<140;i++){const sp=H*(.7+RS(i)*.4),y=((ct*sp+RS(i+9)*H*2)%(H+200))-100,x=RS(i+4)*W+y*.08;X.moveTo(x,y);X.lineTo(x+4,y+H*.022)}X.stroke()}
+  else if(v==='kabut'){const M=Math.min(W,H);for(let i=0;i<7;i++){const r=M*(.35+RS(i)*.35),x=((RS(i+2)*W+ct*M*(.02+RS(i+5)*.03))%(W+r*2))-r,y=RS(i+8)*H,gr=X.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,css(INK,LIGHT?.08:.06));gr.addColorStop(1,css(INK,0));X.fillStyle=gr;X.fillRect(x-r,y-r,r*2,r*2)}}
+}
+function drawVig(){if(!cfg.vig)return;const r=Math.hypot(W,H)/2,g=X.createRadialGradient(W/2,H/2,r*.45,W/2,H/2,r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,LIGHT?'rgba(70,50,30,0.28)':'rgba(0,0,0,0.6)');X.fillStyle=g;X.fillRect(0,0,W,H)}
+
+/* ---------- pita kata ---------- */
+const nz=(t,s)=>(Math.sin(t*1.3+s)+.6*Math.sin(t*2.7+s*2.1)+.3*Math.sin(t*5.3+s*3.7))/1.9;
+const flowA=(x,y,tt,sc)=>{const u=x/W*3*sc,v=y/H*3*sc;return (Math.sin(u*1.7+tt*.15)+Math.sin(v*2.3-tt*.11+u*.6)+Math.sin((u+v)*1.1+tt*.07))*1.6};
+function chunks(){
+  const maxW=cfg.tbw||3,out=[];
+  (cfg.text||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).forEach((ln,li)=>{const ws=ln.split(/\s+/);let c=[];ws.forEach((w,i)=>{c.push(w);const s=c.join(' ');if(i===ws.length-1||/[,.;:!?…]$/.test(w)||c.length>=maxW||(maxW<6&&s.length>=16&&c.length>=Math.min(2,maxW))){out.push({s,li});c=[]}})});
+  return out;
+}
+/* jejak: titik {x,y,d}; d = jarak kumulatif, jadi memangkas dan menelusuri jejak tidak perlu menghitung ulang panjang */
+const SPC=r=>Math.max(2,r.fs*.12);
+function straightTrail(r,x,y,a){r.trail=[];const L=r.len*1.2,s=SPC(r);for(let d=L;d>=0;d-=s)r.trail.push({x:x-Math.cos(a)*d,y:y-Math.sin(a)*d,d:L-d});r.head={x,y}}
+function init(instant){
+  const ch=chunks(),M=Math.min(W,H),fs=M*.042*cfg.sz;
+  CAP=cfg.cap===-1?ch.length:cfg.cap>0?cfg.cap:(ch.length>48?32:ch.length);CAP=Math.min(CAP,ch.length);ROLL=CAP<ch.length;NEXT=CAP;
+  const n=CAP,stag=Math.min(.2,8/Math.max(1,n)),LIFE=ROLL?Math.max(9,ch.length/CAP*2.2):0;
+  X.font=fnt(fs);
+  const cols=Math.max(1,Math.round(Math.sqrt(n*W/H*1.1))),rows=Math.max(1,Math.ceil(n/cols)),cw=W*.84/cols,chh=H*.8/rows;
+  ALL=ch.map(o=>{const txt=caseOf(o.s),chars=[...txt].map(c=>({ch:c,w:X.measureText(c).width}));let s=0;chars.forEach(c=>{c.s=s+c.w/2;s+=c.w});return {txt,chars,len:Math.max(s,fs)}});
+  TB=ALL.slice(0,CAP).map((A,i)=>{
+    const {txt,chars,len}=A,r=Math.floor(i/cols),c=i%cols;
+    const cx=W*.08+(c+.5)*cw+(RS(i*3+1)-.5)*cw*.35,cy=H*.1+(r+.5)*chh+(RS(i*7+2)-.5)*chh*.35;
+    const ang0=(RS(i*11+5)-.5)*.7+(RS(i*13)<.1?Math.PI:0),k=(RS(i*17+3)-.5)*2.2/len,sp=Math.max(2,fs*.12);
+    const trail=[];let x=cx-Math.cos(ang0)*len*.6,y=cy-Math.sin(ang0)*len*.6,a=ang0-k*len*.6;
+    for(let d=0;d<=len*1.2;d+=sp){trail.push({x,y,d});x+=Math.cos(a)*sp;y+=Math.sin(a)*sp;a+=k*sp}
+    const h=trail[trail.length-1];
+    return {txt,chars,len,fs,trail,head:{x:h.x,y:h.y},vx:Math.cos(a)*fs*.2,vy:Math.sin(a)*fs*.2,ex:0,seed:RS(i*23+9)*100,t0:instant?-9:i*stag,born:instant?-9:i*stag,next:2+RS(i*5)*8,
+      dir:i%2?1:-1,lane:r,homeY:cy,or:M*(.1+.36*((i%6)/5)),grown:instant?len:0,mid:null,fx:0,fy:0,life:LIFE,die:ROLL?i*stag+3+(i/CAP)*LIFE:1e9};
+  });
+  t=0;
+  if($('capInfo'))$('capInfo').textContent=ROLL?`Puisi ini punya ${ALL.length} pita. ${CAP} tampil sekaligus dan bergiliran, berurutan dari bait pertama, supaya gerak tetap halus.`:`${ALL.length} pita tampil sekaligus.`;
+}
+/* pita yang selesai masa tampilnya memudar, lalu diganti potongan puisi berikutnya tepat di tempatnya */
+function rollOver(r){
+  if(!ROLL||t<r.die+1.1)return;
+  const A=ALL[NEXT%ALL.length];NEXT++;r.txt=A.txt;r.chars=A.chars;r.len=A.len;r.mid=null;
+  straightTrail(r,r.head.x,r.head.y,Math.atan2(r.vy,r.vx));r.born=t;r.grown=0;r.die=t+r.life*(.8+R()*.4);r.ex=0;
+}
+function respawn(r,how){
+  const sp=Math.max(1,Math.hypot(r.vx,r.vy)),ux=r.vx/sp,uy=r.vy/sp,mg=r.len*.3+r.fs;
+  let x,y;
+  if(how==='edge'){const s=R()*4|0;x=s===0?-mg:s===1?W+mg:R()*W;y=s===2?-mg:s===3?H+mg:R()*H}
+  else if(Math.abs(uy)>=Math.abs(ux)){y=uy>0?-mg:H+mg;x=R()*W}else{x=ux>0?-mg:W+mg;y=R()*H}
+  const a=how==='edge'?Math.atan2(H/2-y,W/2-x):Math.atan2(uy,ux);
+  r.vx=Math.cos(a)*sp;r.vy=Math.sin(a)*sp;straightTrail(r,x,y,a);r.born=t;r.grown=0;
+}
+/* kisi ruang: tetangga dicari di 9 sel sekitar, bukan di semua pita (dulu n×n per bingkai) */
+const GRID=new Map();
+function buildGrid(C){GRID.clear();for(const r of TB){if(t<r.t0)continue;for(const q of [r.head,r.mid]){if(!q)continue;const k=((q.x/C)|0)*4096+((q.y/C)|0);let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(r,q)}}}
+function step(dt){
+  t+=dt;
+  const M=Math.min(W,H),E=cfg.en,SP=cfg.spd,pr=M*.2,ptr=cfg.ptr&&ptrS.on&&t-ptrS.last<1.5,cx=W/2,cy=H/2;
+  let active=0;for(const r of TB)if(r.ex>.4)active++;
+  if(G.quake>.05){qT-=dt*G.quake;if(qT<=0){qT=3+R()*3;shake=Math.min(1,G.quake);TB.forEach(r=>{r.vx+=(R()-.5)*r.fs*8*G.quake;r.vy+=(R()-.5)*r.fs*8*G.quake;r.ex=Math.max(r.ex,.5)})}}
+  const burstP=Math.pow(Math.max(0,Math.sin(t*2*Math.PI/6)),3);
+  const ga=(G.ga+G.tide*90*Math.sin(t*.35))*Math.PI/180,gcx=Math.cos(ga),gcy=Math.sin(ga);
+  const fs0=TB.length?TB[0].fs:20,RR=fs0*7,SR=fs0*3.5,useN=G.flock>.01||G.sep>.01;
+  if(useN)buildGrid(RR);
+  for(let i=0;i<TB.length;i++){
+    const r=TB[i];
+    if(t<r.t0+.7)continue;
+    r.next-=dt;
+    if(r.next<=0){r.next=(3+RS(i*7+Math.floor(t))*10)/(.3+G.exr*E);if(G.exr*E>0&&active<Math.max(1,TB.length*.4*Math.min(1,G.exr*E))){r.ex=1;active++}}
+    const fs=r.fs,h=r.head,e=r.ex,sp=fs*(G.sp+e*G.exs)*SP,turn=G.turn+e*G.ext;
+    const rot=(nz(t*(G.wf+e*.8),r.seed)*turn+G.curl*r.dir)*dt,c=Math.cos(rot),s=Math.sin(rot);
+    let vx=r.vx*c-r.vy*s,vy=r.vx*s+r.vy*c,fx=0,fy=0;
+    if(G.flow){const a=flowA(h.x,h.y,t,G.fsc);fx+=Math.cos(a)*G.flow*fs*3;fy+=Math.sin(a)*G.flow*fs*3}
+    if(G.g){fx+=gcx*G.g*fs*3;fy+=gcy*G.g*fs*3}
+    const dx=h.x-cx,dy=h.y-cy,d=Math.max(1,Math.hypot(dx,dy)),ux=dx/d,uy=dy/d;
+    if(G.vort){fx+=-uy*G.vort*fs*3;fy+=ux*G.vort*fs*3}
+    if(G.att){const k=G.att*fs*2.5*cl(d/M*2,.2,1.5);fx-=ux*k;fy-=uy*k}
+    if(G.burst){fx+=ux*G.burst*fs*9*burstP;fy+=uy*G.burst*fs*9*burstP}
+    if(G.orb){const err=(d-r.or)/M;fx+=(-ux*err*20-uy*r.dir*1.5)*G.orb*fs;fy+=(-uy*err*20+ux*r.dir*1.5)*G.orb*fs}
+    if(G.lane){const ty=r.homeY+(G.weave?Math.sin(h.x/W*Math.PI*4+t*.8+r.lane*Math.PI)*H*.07*G.weave:0);fy+=(ty-h.y)*G.lane*3;fx+=G.lanex*fs*3*(G.weave&&r.lane%2?-1:1)}
+    if(useN){
+      let ax=0,ay=0,px=0,py=0,sx=0,sy=0,n=0;const gx=(h.x/RR)|0,gy=(h.y/RR)|0;
+      for(let ix=gx-1;ix<=gx+1;ix++)for(let iy=gy-1;iy<=gy+1;iy++){const a=GRID.get(ix*4096+iy);if(!a)continue;
+        for(let j=0;j<a.length;j+=2){const o=a[j];if(o===r)continue;const q=a[j+1],qx=q.x-h.x,qy=q.y-h.y,qd=Math.hypot(qx,qy);
+          if(q===o.head&&qd<RR){n++;ax+=o.vx;ay+=o.vy;px+=qx;py+=qy}
+          if(qd<SR){const w=1-qd/SR;sx-=qx/(qd+1)*w;sy-=qy/(qd+1)*w}}}
+      if(n&&G.flock){const am=Math.hypot(ax,ay)||1;fx+=(ax/am*fs*2+px/n*.6)*G.flock;fy+=(ay/am*fs*2+py/n*.6)*G.flock}
+      const sm2=Math.hypot(sx,sy),cap=1.5;if(sm2>cap){sx*=cap/sm2;sy*=cap/sm2}
+      fx+=sx*G.sep*fs*6;fy+=sy*G.sep*fs*6;
+    }
+    if(ptr){const m=r.mid||h,pd=Math.min(Math.hypot(h.x-ptrS.x,h.y-ptrS.y),Math.hypot(m.x-ptrS.x,m.y-ptrS.y));if(pd<pr){r.ex=1;const a=Math.atan2(h.y-ptrS.y,h.x-ptrS.x),k=(1-pd/pr)*fs*30;fx+=Math.cos(a)*k;fy+=Math.sin(a)*k}}
+    if(G.edge==='steer'){const mg=fs*3,dep=Math.max(mg-h.x,h.x-(W-mg),mg-h.y,h.y-(H-mg));if(dep>0){const a=Math.atan2(cy-h.y,cx-h.x),k=fs*10*cl(dep/mg,0,1.5);fx+=Math.cos(a)*k;fy+=Math.sin(a)*k}}
+    /* gaya dihaluskan sedikit supaya belokan tidak patah ketika banyak pita saling dorong */
+    const fsm=1-Math.exp(-dt*14);r.fx+=(fx-r.fx)*fsm;r.fy+=(fy-r.fy)*fsm;
+    vx+=r.fx*dt;vy+=r.fy*dt;
+    const m=Math.hypot(vx,vy)||1e-3,reg=(1-G.free)*(1-Math.exp(-dt*1.6)),k=lp(1,sp/m,reg);vx*=k;vy*=k;
+    if(G.free){const dr=Math.exp(-dt*.25*G.free);vx*=dr;vy*=dr}
+    r.vx=vx;r.vy=vy;h.x+=vx*dt;h.y+=vy*dt;r.grown+=Math.hypot(vx,vy)*dt;
+    const out=r.len+fs*2;
+    if(G.edge==='wrap'){const a=Math.atan2(vy,vx);if(h.x>W+out)straightTrail(r,-fs,h.y,a);else if(h.x<-out)straightTrail(r,W+fs,h.y,a);else if(h.y>H+out)straightTrail(r,h.x,-fs,a);else if(h.y<-out)straightTrail(r,h.x,H+fs,a)}
+    else if(G.edge==='respawn'){if(h.x>W+out||h.x<-out||h.y>H+out||h.y<-out)respawn(r)}
+    else if(G.edge==='bounce'){const bm=fs*.6,rs=G.free?.62:1;if(h.x<bm){h.x=bm;r.vx=Math.abs(r.vx)*rs}if(h.x>W-bm){h.x=W-bm;r.vx=-Math.abs(r.vx)*rs}if(h.y<bm){h.y=bm;r.vy=Math.abs(r.vy)*rs}if(h.y>H-bm){h.y=H-bm;r.vy=-Math.abs(r.vy)*rs;if(G.free&&Math.abs(r.vy)<fs*.6)r.vy=-fs*(3+R()*6)}}
+    else if(h.x<-out||h.x>W+out||h.y<-out||h.y>H+out){h.x=cl(h.x,0,W);h.y=cl(h.y,0,H)}
+    if(G.sink>.3&&d<fs*2.5)respawn(r,'edge');
+    const P=r.trail,lp2=P[P.length-1],sg=Math.hypot(h.x-lp2.x,h.y-lp2.y);
+    if(sg>=SPC(r))P.push({x:h.x,y:h.y,d:lp2.d+sg});
+    const lim=P[P.length-1].d-r.len*1.25;let cut=0;while(cut<P.length-2&&P[cut+1].d<lim)cut++;if(cut)P.splice(0,cut);
+    r.ex=Math.max(0,r.ex-dt*.16*(1.6-Math.min(1.2,E*.6)));
+    rollOver(r);
+  }
+  shake*=Math.pow(.03,dt);
+}
+function draw(){
+  X.setTransform(RQ,0,0,RQ,0,0);drawBG(performance.now()/1000);
+  const M=Math.min(W,H),exCol=cfg.exc==='ac'?EM:cfg.exc==='ink'?INK:CO;
+  const sx0=shake>.01?(R()-.5)*shake*M*.025:0,sy0=shake>.01?(R()-.5)*shake*M*.025:0;
+  if(!TB.length){X.textAlign='center';X.fillStyle=css(INK,.5);X.font=fnt(M*.04);X.fillText('Tulis puisi di panel untuk memulai',W/2,H/2)}
+  if(G.lines>.02){X.save();X.translate(sx0,sy0);X.lineWidth=Math.max(1,M*.0012);X.strokeStyle=css(INK);const L=M*.3;
+    for(let i=0;i<TB.length;i++)for(let j=i+1;j<TB.length;j++){const a=TB[i].mid,b=TB[j].mid;if(!a||!b)continue;const dx=a.x-b.x,dy=a.y-b.y;if(dx>L||dx<-L||dy>L||dy<-L)continue;const d=Math.hypot(dx,dy);if(d<L){X.globalAlpha=G.lines*.35*(1-d/L);X.beginPath();X.moveTo(a.x,a.y);X.lineTo(b.x,b.y);X.stroke()}}
+    X.restore()}
+  const pad=M*.1,COLS=[];let curF=0,curC='';X.textAlign='center';X.textBaseline='alphabetic';
+  for(const r of TB){
+    const app=sm((t-r.t0)/.6)*sm((t-r.born)/.6)*(1-sm((t-r.die)/1));if(app<=0)continue;
+    const lvl=Math.round(sm(r.ex*1.4)*6),col=COLS[lvl]||(COLS[lvl]=css(mx(INK,exCol,lvl/6)));
+    if(r.fs!==curF){curF=r.fs;X.font=fnt(curF)}if(col!==curC){curC=col;X.fillStyle=col}
+    const fadeA=lp(1,.15+.85*(.5+.5*Math.sin(t*.55+r.seed)),G.fade);
+    const P=r.trail,h=r.head;let k=P.length-1,sS=h,sE=P[k],sL=Math.hypot(h.x-sE.x,h.y-sE.y),base=0;
+    const ps=1+G.pulse*(G.pulf>3?Math.pow(Math.max(0,Math.sin(t*G.pulf)),6)*2-.3:Math.sin(t*G.pulf+r.seed*.3));
+    const mi=r.chars.length>>1;
+    for(let j=r.chars.length-1;j>=0;j--){
+      const c=r.chars[j],dist=r.len-c.s;
+      while(base+sL<dist&&k>0){base+=sL;sS=sE;k--;sE=P[k];sL=sS.d!=null?sS.d-sE.d:Math.hypot(sS.x-sE.x,sS.y-sE.y)}
+      const f=sL>0?cl((dist-base)/sL):0;let x=lp(sS.x,sE.x,f),y=lp(sS.y,sE.y,f);
+      if(j===mi){if(r.mid){r.mid.x=x;r.mid.y=y}else r.mid={x,y}}
+      if(c.ch===' ')continue;
+      if(x<-pad||x>W+pad||y<-pad||y>H+pad)continue;
+      let la=app*fadeA*sm((t-r.t0-(c.s/r.len)*.5)/.25);
+      if(G.grow>.01)la*=lp(1,cl((r.grown-c.s)/r.fs),G.grow);
+      if(la<=.01)continue;
+      const an=Math.atan2(sS.y-sE.y,sS.x-sE.x)*(1-G.upright),ca=Math.cos(an),sa=Math.sin(an);
+      if(G.wav){const o=G.wav*r.fs*Math.sin(c.s/r.len*G.wavf*Math.PI*2-t*G.wavs+r.seed);x+=-sa*o;y+=ca*o}
+      if(G.jit){x+=nz(t*13+j,r.seed)*G.jit*r.fs*3;y+=nz(t*11+j*2,r.seed+5)*G.jit*r.fs*3}
+      const qa=RQ*ps;X.globalAlpha=la;X.setTransform(ca*qa,sa*qa,-sa*qa,ca*qa,RQ*(x+sx0),RQ*(y+sy0));X.fillText(c.ch,0,r.fs*.32);
+    }
+  }
+  X.setTransform(RQ,0,0,RQ,0,0);X.globalAlpha=1;
+  if(cfg.ptr&&ptrS.on&&t-ptrS.last<1.5){X.save();X.strokeStyle=css(GREEN,.9);X.lineWidth=Math.max(2,M*.003);X.setLineDash([M*.006,M*.006]);X.beginPath();X.arc(ptrS.x,ptrS.y,M*.022,0,7);X.stroke();X.setLineDash([]);X.strokeStyle=css(GREEN,.18);X.beginPath();X.arc(ptrS.x,ptrS.y,M*.2,0,7);X.stroke();X.restore()}
+  drawVig();
+}
+
+/* ---------- memilih, mencampur, berevolusi ---------- */
+function setTarget(g,label,keepHist=true){if(keepHist){hist.push({g:{...GT},cur:{...cur}});if(hist.length>30)hist.shift()}GT=clampG(g);G.edge=GT.edge;cur=label;tuned=false;renderAll()}
+function choose(c){
+  if(c.type==='lib'){const L=LIB.genomes.find(x=>x.id===c.key);if(!L)return;setTarget(L.g,{type:'lib',key:L.id,name:L.name})}
+  else{let g=genOf(c.key),name=MV[c.key].n;
+    if(cfg.blend&&ANA&&c===ANA.cands[0]){const s2=ANA.cands.find(x=>x!==c&&x.type==='mv');if(s2&&s2.score>=c.score*.55){g=blendG(g,genOf(s2.key),.3);name=`${name} + ${s2.name.toLowerCase()} 30%`}}
+    setTarget(g,{type:'mv',key:c.key,name})}
+  gen=0;
+}
+function autoPick(){analyze();if(cfg.autoA&&!EMBED_LOCK)choose(ANA.cands[0]);renderAll()}
+function evolve(manual){hist.push({g:{...GT},cur:{...cur}});GT=mutate(GT,cfg.evoR);G.edge=GT.edge;gen++;tuned=true;cur={...cur,name:cur.name.replace(/ · generasi \d+$/,'')+` · generasi ${gen}`};renderAll();if(manual||!EMBED)toast(`Gerak bermutasi: generasi ${gen}`)}
+function likeNow(){
+  const id='g'+Date.now().toString(36),base=cur.name.replace(/ · generasi \d+$/,''),name=`${base}${gen?` · g${gen}`:''}`;
+  const from=[...new Set(toks(cfg.title||'').map(stem))].slice(0,8);
+  LIB.genomes.unshift({id,name,from,gen,g:clampG(GT)});
+  from.forEach(w=>{const a=LIB.assoc[w]=LIB.assoc[w]||{};a[id]=(a[id]||0)+1});
+  saveLib();cur={type:'lib',key:id,name};renderAll();toast(`Disimpan. Mesin kini mengaitkan ${from.length} kata judul dengan gerak ini.`);
+}
+
+/* ---------- tampilan panel ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderAll(){if(EMBED)return;renderAna();renderGrid();renderLib();renderTune();renderEvo();buildEmbed()}
+function renderAna(){
+  if(!ANA)return;
+  $('anaT').textContent=cfg.title||'(tanpa judul)';
+  $('anaHits').replaceChildren(...(ANA.hits.length?ANA.hits:[{w:'—',f:null}]).map(h=>{const s=document.createElement('span');s.className='hit';if(h.f){s.textContent=h.w+' ';const b=document.createElement('b');b.textContent=FIELDS[h.f].n.toLowerCase();s.append(b)}else s.textContent='Tidak ada kata kunci yang dikenali; gerak dasar dipakai.';return s}));
+  $('anaBars').replaceChildren(...ANA.fields.map(f=>{const d=document.createElement('div');d.className='bar';const n=document.createElement('span');n.textContent=f.n;const i=document.createElement('i');i.style.width=Math.max(4,f.p*100)+'%';const sw=document.createElement('div');sw.append(i);const p=document.createElement('s');p.textContent=Math.round(f.p*100)+'%';d.append(n,sw,p);return d}));
+  $('anaPick').textContent=cur.name;
+  const top=ANA.cands[0],hw=ANA.hits.slice(0,3).map(h=>`“${h.w}”`).join(', ');
+  $('anaWhy').textContent=cur.type==='lib'&&ANA.learnedN?`Dipilih dari gerak yang pernah Anda simpan untuk kata-kata serupa. ${MV[cur.key]?'':'Mesin sedang memakai pelajarannya.'}`:hw?`Kata ${hw} paling kuat di bidang ${ANA.fields[0]?.n.toLowerCase()||'makna'}, jadi geraknya ${top.name.toLowerCase()}.`:'Judul belum memuat kata yang dikenali, jadi dipakai gerak dasar.';
+  $('anaAlts').replaceChildren(...ANA.cands.map(c=>{const b=document.createElement('button');b.type='button';b.className='alt'+(c.type==='lib'?' lib':'')+(cur.key===c.key?' on':'');b.textContent=c.name;b.title=fnameOf(c);b.addEventListener('click',()=>{choose(c)});return b}));
+}
+function renderGrid(){
+  const q=norm($('mq').value||'');
+  $('mgrid').replaceChildren(...Object.entries(MV).filter(([k,v])=>!q||norm(k+v.n+v.d).includes(q)).map(([k,v])=>{const b=document.createElement('button');b.type='button';b.className='mc'+(cur.type==='mv'&&cur.key===k?' on':'');const n=document.createElement('b');n.textContent=v.n;const d=document.createElement('small');d.textContent=v.d;b.append(n,d);b.addEventListener('click',()=>{setTarget(genOf(k),{type:'mv',key:k,name:v.n});gen=0;renderAll()});return b}));
+}
+function renderLib(){
+  const box=$('libList');
+  if(!LIB.genomes.length){const p=document.createElement('p');p.className='smp';p.textContent='Belum ada gerak tersimpan. Saat sebuah gerak terasa pas, tekan Simpan dan pelajari.';box.replaceChildren(p);return}
+  box.replaceChildren(...LIB.genomes.map(g=>{const d=document.createElement('div');d.className='li';const t2=document.createElement('div');const b=document.createElement('b');b.textContent=g.name;const s=document.createElement('small');s.textContent=g.from.length?'kata: '+g.from.join(', '):'tanpa kata judul';t2.append(b,s);
+    const u=document.createElement('button');u.type='button';u.className='btn';u.textContent='Pakai';u.addEventListener('click',()=>{setTarget(g.g,{type:'lib',key:g.id,name:g.name});gen=g.gen||0});
+    const x=document.createElement('button');x.type='button';x.className='btn';x.textContent='Hapus';x.setAttribute('aria-label','Hapus '+g.name);x.addEventListener('click',()=>{LIB.genomes=LIB.genomes.filter(y=>y.id!==g.id);Object.values(LIB.assoc).forEach(a=>delete a[g.id]);saveLib();renderAll()});
+    d.append(t2,u,x);return d}));
+}
+function renderEvo(){const words=Object.keys(LIB.assoc).filter(w=>Object.keys(LIB.assoc[w]).length).length;$('evoStat').innerHTML=`generasi <b>${gen}</b> · <b>${LIB.genomes.length}</b> gerak tersimpan · mesin mengenal <b>${words}</b> kata`}
+function renderTune(){
+  const box=$('tune');if(!box.children.length){const groups={};Object.entries(PR).forEach(([k,[a,b,n,gp]])=>{(groups[gp]=groups[gp]||[]).push([k,a,b,n])});
+    box.replaceChildren(...Object.entries(groups).map(([gp,arr])=>{const d=document.createElement('div');d.className='tg';const h=document.createElement('h3');h.textContent=gp;const r=document.createElement('div');r.className='row';
+      arr.forEach(([k,a,b,n])=>{const l=document.createElement('label');l.textContent=n+' ';const v=document.createElement('span');v.className='ro';v.id='tv_'+k;const i=document.createElement('input');i.type='range';i.id='t_'+k;i.min=a;i.max=b;i.step=(b-a)/100;i.addEventListener('input',()=>{GT={...GT,[k]:+i.value};G[k]=+i.value;tuned=true;v.textContent=(+i.value).toFixed(2)});l.append(v,i);r.append(l)});d.append(h,r);return d}))}
+  Object.keys(PR).forEach(k=>{const i=$('t_'+k),v=$('tv_'+k);if(i&&document.activeElement!==i){i.value=GT[k];v.textContent=(+GT[k]).toFixed(2)}});$('edge').value=GT.edge;
+}
+
+/* ---------- loop ---------- */
+function ui(){$('pp').setAttribute('aria-label',play?'Jeda':'Putar');$('ppi').setAttribute('d',play?'M4 2h4v16H4ZM12 2h4v16h-4Z':'M4 2 18 10 4 18Z');if(aud)play?aud.play().catch(()=>{}):aud.pause()}
+function loop(now){
+  const raw=last?now-last:16,dt=last?Math.min(1/12,raw/1000):0;last=now;if(play)adaptQ(raw);
+  if(play){
+    Object.keys(PR).forEach(k=>{G[k]+=(GT[k]-G[k])*Math.min(1,dt*1.1)});
+    if(cfg.evo){evoT+=dt;if(evoT>cfg.evoP){evoT=0;evolve(false)}}
+    {const n=Math.max(1,Math.ceil(dt*60-.01));for(let i=0;i<n;i++)step(dt/n)}
+    if(recording&&t>=cfg.dur){play=false;ui();onEnd&&onEnd()}
+    if(!EMBED&&(capT+=dt)>.5){capT=0;$('now').textContent=cur.name;$('nowd').textContent=`${TB.length} pita kata · ${TB.filter(r=>r.ex>.4).length} terbangun${cfg.evo?' · berkembang tiap '+cfg.evoP+' detik':''}`}
+  }
+  draw();requestAnimationFrame(loop);
+}
+function setSize(w,h){W=Math.max(200,Math.round(w));H=Math.max(200,Math.round(h));applyQ();applyPalette()}
+function applyQ(){cv.width=Math.round(W*RQ);cv.height=Math.round(H*RQ)}
+/* resolusi menyesuaikan diri: bila bingkai lambat, kanvas pratinjau digambar lebih kecil lalu diperbesar; rekaman dan PNG selalu resolusi penuh */
+function adaptQ(ms){
+  if(recording){if(RQ!==1){RQ=1;applyQ()}return}
+  FE+=(ms-FE)*.08;QT+=ms/1000;
+  if(FE>24&&RQ>.5&&QT>1.5){RQ=Math.max(.5,RQ-.25);applyQ();QT=0;FE=17}
+  else if(FE<17.5&&RQ<1&&QT>5){RQ=Math.min(1,RQ+.25);applyQ();QT=0}
+}
+const FMT={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[1080,1350]};
+async function restart(){readCfg();await loadFont(cfg.font);if(!EMBED)setSize(...FMT[cfg.fmt]);applyPalette();init(false);qT=3}
+
+/* ---------- interaksi ---------- */
+const XY=ev=>{const r=cv.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H]};
+['pointermove','pointerdown'].forEach(n=>cv.addEventListener(n,ev=>{const [x,y]=XY(ev);ptrS={x,y,on:true,last:t}}));
+cv.addEventListener('pointerleave',()=>{ptrS.on=false});
+
+/* ---------- Claude, unduhan ---------- */
+let sample=null,downloads=null;
+(window.claude?.use?.('sample')||Promise.resolve(null)).then(s=>{if(s&&!EMBED){sample=s;$('cl').hidden=false}}).catch(()=>{});
+(window.claude?.use?.('downloads')||Promise.resolve(null)).then(d=>{downloads=d}).catch(()=>{});
+async function saveFile(name,data){
+  if(downloads){try{await downloads.save({filename:name,data});return 'Tersimpan.'}catch(e){return e&&e.code==='declined'?'Unduhan dibatalkan.':'Unduhan tidak berhasil.'}}
+  try{const blob=data instanceof Blob?data:new Blob([data]),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'Diunduh.'}catch(e){return 'Unduhan tidak tersedia di sini.'}
+}
+$('cl').addEventListener('click',async()=>{
+  if(!sample)return;const b=$('cl');b.disabled=true;b.textContent='Claude sedang merancang…';
+  const ranges=Object.entries(PR).map(([k,[a,c,n]])=>`${k} (${n}): ${a} sampai ${c}`).join('\n');
+  const ex=Object.entries(MV).slice(0,8).map(([k,v])=>`${v.n}: ${JSON.stringify(v.p)}`).join('\n');
+  const prompt=`Kamu merancang gerak untuk mesin Teks Bergerak: puisi dipotong jadi pita kata yang terus bergerak di kanvas. Gerak ditentukan oleh genom angka berikut.\n\n${ranges}\nedge: steer | wrap | bounce | respawn\n\nContoh gerak yang sudah ada (hanya angka yang berbeda dari bawaan):\n${ex}\n\nBaca judul dan puisi ini, lalu ciptakan SATU gerak baru yang terasa lahir dari makna, suasana dan citra puisinya, bukan salinan contoh. Gabungkan beberapa angka dengan berani tetapi tetap terbaca.\n\nJudul: ${cfg.title}\nPuisi:\n${cfg.text.slice(0,3000)}\n\nBalas hanya JSON: {"nama":"nama gerak dua atau tiga kata, bahasa Indonesia","alasan":"satu kalimat","g":{...angka yang diubah...,"edge":"..."}}`;
+  try{const v=await sample.json(prompt,{modelTier:'default'});if(!v||!v.g)throw 0;const g=clampG({...BASE,...v.g});const name=String(v.nama||'gerak Claude').slice(0,40);setTarget(g,{type:'claude',key:'claude',name});gen=0;toast('Gerak baru dari Claude: '+name);$('anaWhy').textContent=String(v.alasan||'').slice(0,200)}
+  catch(e){toast(e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Coba lagi sebentar lagi.':'Claude belum bisa merancang gerak. Coba lagi.');if(e&&e.code==='not_granted')b.hidden=true}
+  b.disabled=false;b.textContent='Ciptakan gerak dengan Claude';
+});
+
+/* ---------- ekspor ---------- */
+let aud=null,actx=null,srcNode=null;
+const fileSlug=()=>(cfg.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'teks-bergerak';
+$('af').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(aud){aud.pause();URL.revokeObjectURL(aud.src)}aud=new Audio(URL.createObjectURL(f));aud.loop=true;srcNode=null;if(play)aud.play().catch(()=>{});$('xst').textContent=`Musik latar: ${f.name}`;e.target.value=''});
+function pickMime(){for(const m of ['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
+$('xp').addEventListener('click',()=>{if(RQ!==1){RQ=1;applyQ();QT=0}draw();cv.toBlob(async b=>{if(b)$('xst').textContent=await saveFile(fileSlug()+'-frame.png',b)},'image/png')});
+$('xv').addEventListener('click',async()=>{
+  if(recording){onEnd&&onEnd();return}
+  const mime=pickMime();if(!mime||!cv.captureStream){$('xst').textContent='Browser ini tidak bisa merekam video dari kanvas. Coba Chrome atau Edge terbaru.';return}
+  await restart();
+  const stream=cv.captureStream(30);let dest=null;
+  if(aud){try{actx=actx||new AudioContext();await actx.resume();if(!srcNode){srcNode=actx.createMediaElementSource(aud);srcNode.connect(actx.destination)}dest=actx.createMediaStreamDestination();srcNode.connect(dest);dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));aud.currentTime=0}catch(e){dest=null}}
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:14e6}),chunksV=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunksV.push(e.data)};
+  const stopped=new Promise(r=>rec.onstop=r),done=new Promise(r=>onEnd=r);
+  recording=true;RQ=1;applyQ();play=true;ui();$('xv').textContent='Hentikan rekaman';rec.start(1000);
+  const iv=setInterval(()=>{$('xst').textContent=`Merekam ${Math.floor(t)} dari ${cfg.dur} detik. Biarkan tab ini terbuka.`},500);
+  await done;onEnd=null;clearInterval(iv);await new Promise(r=>setTimeout(r,200));rec.stop();await stopped;
+  if(dest){try{srcNode.disconnect(dest)}catch(e){}}stream.getVideoTracks().forEach(tr=>tr.stop());recording=false;$('xv').textContent='Rekam video';play=true;ui();
+  const ext=mime.includes('mp4')?'mp4':'webm',blob=new Blob(chunksV,{type:mime.split(';')[0]});
+  $('xst').textContent=blob.size?await saveFile(`${fileSlug()}.${ext}`,blob):'Rekaman kosong. Coba lagi dengan tab tetap terbuka.';
+});
+$('libEx').addEventListener('click',async()=>{toast(await saveFile('pustaka-gerak-kata-bergerak.json',JSON.stringify(LIB,null,1)))});
+$('libIm').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const n=mergeLib(JSON.parse(await f.text()));toast(`${n} gerak dimuat ke pustaka.`);autoPick()}catch(err){toast('File pustaka tidak bisa dibaca.')}e.target.value=''});
+
+/* ---------- sematan ---------- */
+const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function embedCfg(){
+  const liked=LIB.genomes.slice(0,12).map(g=>({id:g.id,name:g.name,from:g.from,gen:g.gen,g:Object.fromEntries(Object.entries(g.g).map(([k,v])=>[k,typeof v==='number'?+v.toFixed(3):v]))}));
+  return {j:cfg.title,a:cfg.author,t:cfg.text,g:Object.fromEntries(Object.entries(GT).map(([k,v])=>[k,typeof v==='number'?+v.toFixed(3):v])),n:cur.name,p:cfg.pal,c:[cfg.cbg,cfg.cink,cfg.cac],f:cfg.font,cs:cfg.cs,sz:cfg.sz,w:cfg.tbw,k:cfg.cap,s:cfg.spd,e:cfg.en,x:cfg.exc,b:cfg.bgv,v:cfg.vig?1:0,evo:$('eEvo').checked?1:0,ep:cfg.evoP,er:cfg.evoR,lbl:$('eLbl').checked?1:0,lib:{genomes:liked,assoc:LIB.assoc}};
+}
+function buildEmbed(){
+  if(EMBED)return;
+  const host=($('host').value||'').trim()||'https://alamat-web-anda.com/kata-bergerak.html',sz=$('esz').value;
+  const style=sz==='h600'?'width:100%;height:600px;border:0;display:block':`width:100%;aspect-ratio:${sz};border:0;display:block`;
+  const url=`${host}${host.includes('?')?'&':'?'}embed=1&c=${b64u(embedCfg())}`;
+  $('ecode').value=`<iframe src="${url}" title="Kata Bergerak: ${esc(cfg.title||'Teks Bergerak')}" style="${style}" loading="lazy" allow="fullscreen"></iframe>`;
+  $('est').textContent=`${(url.length/1024).toFixed(1)} KB alamat sematan`;
+}
+$('ecopy').addEventListener('click',async()=>{buildEmbed();try{await navigator.clipboard.writeText($('ecode').value);$('est').textContent='Kode tersalin. Tempel di halaman web Anda.'}catch(e){$('ecode').select();$('est').textContent='Tekan Ctrl+C atau Cmd+C untuk menyalin.'}});
+
+/* ---------- simpan pengaturan ---------- */
+const SKEY='kp13.studio';
+const IDS=['ttl','aut','txt','fnt','cs','sz','tbw','cap','spd','en','exc','bgv','cbg','cink','cac','fmt','dur','evoP','evoR','host','esz'],CKS=['ptr','vig','evo','autoA','blend','eEvo','eLbl'];
+function saveSet(){if(EMBED)return;try{const o={pal:cfg.pal,cur,GT};IDS.forEach(i=>o[i]=$(i).value);CKS.forEach(i=>o[i]=$(i).checked);localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
+function loadSet(){try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(!o)return null;IDS.forEach(i=>{if(o[i]!=null)$(i).value=o[i]});CKS.forEach(i=>{if(typeof o[i]==='boolean')$(i).checked=o[i]});if(o.pal)cfg.pal=o.pal;return o}catch(e){return null}}
+
+/* ---------- panel: isi pilihan ---------- */
+const fsel=$('fnt'),grp={};Object.entries(FONTS).forEach(([k,f])=>{if(!grp[f[3]]){grp[f[3]]=document.createElement('optgroup');grp[f[3]].label=f[3];fsel.append(grp[f[3]])}const o=document.createElement('option');o.value=k;o.textContent=f[0]+(k==='jostb'?' tebal':'');grp[f[3]].append(o)});
+function renderPal(){$('pal').replaceChildren(...Object.entries(PAL).map(([k,p])=>{const b=document.createElement('button');b.type='button';b.className=cfg.pal===k?'on':'';b.setAttribute('aria-pressed',cfg.pal===k);const i=document.createElement('i');[p.bg[0],p.ink,p.co].forEach(c=>{const s=document.createElement('span');s.style.background=c;i.append(s)});b.append(i,document.createTextNode(p.n));b.addEventListener('click',()=>{cfg.pal=k;$('cbg').value=p.bg[0];$('cink').value=p.ink;$('cac').value=p.ac;readCfg();applyPalette();renderPal();saveSet();buildEmbed()});return b}))}
+const lbl=()=>{$('szv').textContent=Math.round($('sz').value*100)+'%';$('spdv').textContent=Math.round($('spd').value*100)+'%';$('env').textContent=Math.round($('en').value*100)+'%';$('evoRv').textContent=Math.round($('evoR').value*100)+'%'};
+
+/* ---------- peristiwa ---------- */
+let anaT=0;
+['ttl','txt'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(anaT);anaT=setTimeout(()=>{readCfg();saveSet();restart();autoPick()},700)}));
+$('aut').addEventListener('input',()=>{readCfg();saveSet();buildEmbed()});
+['fnt','cs','sz','tbw','cap','fmt'].forEach(id=>$(id).addEventListener('change',()=>{lbl();saveSet();restart();buildEmbed()}));
+['spd','en','evoR','sz'].forEach(id=>$(id).addEventListener('input',()=>{lbl();readCfg();saveSet()}));
+['exc','bgv','ptr','vig','evo','evoP','dur','autoA','blend'].forEach(id=>$(id).addEventListener('change',()=>{readCfg();applyPalette();saveSet();buildEmbed()}));
+['cbg','cink','cac'].forEach(id=>$(id).addEventListener('input',()=>{cfg.pal='custom';readCfg();applyPalette();renderPal();saveSet();buildEmbed()}));
+['host','esz','eEvo','eLbl'].forEach(id=>$(id).addEventListener(id==='host'?'input':'change',()=>{saveSet();buildEmbed()}));
+$('mq').addEventListener('input',renderGrid);
+$('go').addEventListener('click',()=>{restart();play=true;ui()});
+$('pp').addEventListener('click',()=>{play=!play;ui()});
+$('mut').addEventListener('click',()=>evolve(true));
+$('like').addEventListener('click',likeNow);
+$('undo').addEventListener('click',()=>{const h=hist.pop();if(!h){toast('Belum ada gerak sebelumnya.');return}GT=h.g;G.edge=GT.edge;cur=h.cur;gen=Math.max(0,gen-1);renderAll()});
+$('edge').addEventListener('change',e=>{GT={...GT,edge:e.target.value};G.edge=GT.edge;tuned=true});
+$('tuneReset').addEventListener('click',()=>{if(ANA)choose(ANA.cands.find(c=>c.key===cur.key)||ANA.cands[0])});
+setInterval(saveSet,4000);
+
+/* ---------- mulai ---------- */
+let EMBED_LOCK=false;
+(async()=>{
+  if(EMBED){
+    let c={};try{const s=Q.get('c');if(s)c=JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){}
+    if(Q.get('judul'))c.j=Q.get('judul');if(Q.get('teks'))c.t=Q.get('teks');
+    if(c.j!=null)$('ttl').value=c.j;if(c.a!=null)$('aut').value=c.a;if(c.t!=null)$('txt').value=c.t;
+    if(c.f&&FONTS[c.f])$('fnt').value=c.f;if(c.cs)$('cs').value=c.cs;if(c.sz)$('sz').value=c.sz;if(c.w)$('tbw').value=c.w;if(c.k!=null)$('cap').value=c.k;if(c.s)$('spd').value=c.s;if(c.e!=null)$('en').value=c.e;if(c.x)$('exc').value=c.x;if(c.b)$('bgv').value=c.b;$('vig').checked=!!c.v;
+    if(Array.isArray(c.c)){$('cbg').value=c.c[0];$('cink').value=c.c[1];$('cac').value=c.c[2]}
+    cfg.pal=c.p||'konkret';$('evo').checked=c.evo!==0&&Q.get('evo')!=='0';if(c.ep)$('evoP').value=c.ep;if(c.er)$('evoR').value=c.er;
+    if(c.lib)mergeLib(c.lib);
+    if(Q.get('lib')){try{const r=await fetch(Q.get('lib'));mergeLib(await r.json())}catch(e){}}
+    if(c.lbl!==0&&Q.get('label')!=='0')$('elbl').classList.add('on');
+    readCfg();await loadFont(cfg.font);
+    const fit=()=>{const dp=Math.min(2,window.devicePixelRatio||1);setSize(innerWidth*dp,innerHeight*dp);init(true)};
+    fit();let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,200)});
+    if(c.g){EMBED_LOCK=true;GT=clampG(c.g);G={...GT};cur={type:'emb',key:'emb',name:c.n||'gerak'}}else{analyze();choose(ANA.cands[0]);G={...GT}}
+    init(false);
+  }else{
+    const o=loadSet();readCfg();renderPal();lbl();
+    await loadFont(cfg.font);setSize(...FMT[cfg.fmt]);init(false);
+    analyze();
+    if(o&&o.GT&&o.cur){GT=clampG(o.GT);cur=o.cur}else choose(ANA.cands[0]);
+    G={...GT};renderAll();
+  }
+  ui();requestAnimationFrame(loop);
+})();
+}
+</script>
+</body>
+</html>

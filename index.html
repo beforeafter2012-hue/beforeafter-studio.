@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>beforeAfter Studio — Alternatif 2</title>
+<meta name="claude:search" content="Versi alternatif kedua situs portofolio beforeAfter Studio bertema sebelum dan sesudah: kalimat pembuka bergaris luar yang berubah jadi huruf penuh di bawah garis hijau lime yang bisa digeser kursor, showreel yang terbuka seperti celah rana kamera, galeri tiap karya yang berganti dengan sapuan, indeks nomor proyek di tepi kanan, lembar Info dari bawah, dan tombol Halo bulat yang membuka panel kontak.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* IDEA: before / after. Everything arrives as a sketch and becomes the finished thing under a lime line:
+   the headline (outline → solid, scrubbed by the cursor), the reel (a shutter slit → full frame), each slide (a lime wipe).
+   COLOUR: paper grey, ink, indigo on the first words and the active index, lime as the "after" line. TYPE: Inter Tight. */
+:root{--bg:#f1f1f1;--ink:#111;--mute:#8a8a8a;--line:#d9d9d9;--soft:#e4e4e4;--indigo:#4949e9;--lime:#d4f56a;--px:max(3vw,16px);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.lock{overflow:hidden}
+
+.top{position:fixed;top:0;left:0;right:0;z-index:25;display:flex;justify-content:space-between;align-items:center;padding:16px var(--px);pointer-events:none}
+.top>*{pointer-events:auto}
+.mark{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:14px}
+.mark svg{width:26px;height:24px;color:var(--indigo)}
+.clk{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.top .mark,.top .clk{transition:color .3s}.top.dk .mark{color:#f0efe9}.top.dk .mark svg{color:var(--lime)}.top.dk .clk{color:#8a8c93}
+
+/* hello button + contact */
+.hi{position:fixed;right:var(--px);bottom:22px;z-index:30;width:76px;height:76px;border-radius:50%;background:var(--lime);font-weight:800;font-size:16px;letter-spacing:-.02em;display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:transform .45s cubic-bezier(.2,.9,.2,1.3)}
+.hi:hover{transform:scale(1.12) rotate(-8deg)}
+.hi span{display:block;transition:transform .45s}
+.cp{position:fixed;inset:0;z-index:45;background:var(--lime);overflow:auto;clip-path:circle(0 at var(--cx,95%) var(--cy,92%));visibility:hidden;transition:clip-path .9s cubic-bezier(.7,0,.2,1),visibility 0s .9s;padding:clamp(70px,10vh,110px) clamp(20px,5vw,80px) 64px}
+.cp.on{clip-path:circle(150% at var(--cx,95%) var(--cy,92%));visibility:visible;transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
+.xb{background:var(--ink);color:#fff;padding:8px 12px;font-size:13px;font-weight:500;min-height:36px;white-space:nowrap}
+.xb:hover{background:var(--indigo)}
+.cp .xb{position:fixed;top:16px;right:var(--px)}
+.cp .g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,100px);align-items:start}
+.cp .lb{font-size:12px;margin:0 0 14px;font-weight:600}
+.cp ul{list-style:none;margin:0;padding:0}
+.cp .big li{border-top:2px solid var(--ink)}
+.cp .big li:last-child{border-bottom:2px solid var(--ink)}
+.cp .big a,.cp .big button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;font-weight:900;font-size:clamp(38px,5.6vw,88px);line-height:1;letter-spacing:-.025em;text-decoration:none;text-align:left;transition:padding .35s cubic-bezier(.2,.7,.2,1),background .25s}
+.cp .big a:hover,.cp .big button:hover{padding-left:16px;background:var(--ink);color:var(--lime)}
+.cp .big small{font:500 13px "Inter Tight",sans-serif;letter-spacing:0;white-space:nowrap;padding-right:12px}
+.cp .ab{font-weight:800;font-size:clamp(22px,2.4vw,36px);line-height:1.08;letter-spacing:-.015em;margin:0 0 .7em}
+.cp .ly li{padding:9px 0;border-top:1px solid rgba(0,0,0,.25);font-size:15px;display:flex;justify-content:space-between}
+.cp .ly li span{color:rgba(0,0,0,.55)}
+.cp .rv{opacity:0;transform:translateY(40px);transition:opacity .5s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.cp.on .rv{opacity:1;transform:none;transition-delay:calc(.45s + var(--k,0)*.08s)}
+
+/* stage */
+.stage{position:relative;height:250vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.hero{position:absolute;left:var(--px);right:var(--px);top:clamp(84px,15vh,160px);will-change:transform}
+.hl{position:relative;cursor:ew-resize;touch-action:pan-y;max-width:15ch;font-size:clamp(38px,min(7.6vw,14vh),110px)}
+.hl h1,.hl .sk{margin:0;font-weight:900;font-size:1em;line-height:1.06;letter-spacing:-.015em;word-spacing:.04em}
+.hl .sk{color:transparent;-webkit-text-stroke:1.4px var(--ink);user-select:none}
+.hl h1{position:absolute;inset:0;clip-path:inset(-10% calc(100% - var(--w,0%)) -10% -2%)}
+.hl h1 em{font-style:normal;color:var(--indigo)}
+.hl .sk em{font-style:normal;-webkit-text-stroke-color:var(--indigo)}
+.hl .ln{position:absolute;top:-14px;bottom:-14px;left:var(--w,0%);width:5px;margin-left:-2.5px;background:var(--lime);pointer-events:none}
+.hl .ln::before,.hl .ln::after{position:absolute;top:-22px;font-size:11px;line-height:1;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.hl .ln::before{content:"after";right:12px;color:var(--ink)}
+.hl .ln::after{content:"before";left:12px;color:var(--mute)}
+
+.bwrap{position:absolute;right:0;top:-6px;width:min(27vw,390px)}
+.ba{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;cursor:ew-resize;touch-action:pan-y;--bw:0%}
+.ba .bs,.ba .bf{position:absolute;inset:0}
+.ba .bs{background:#fbfaf6 linear-gradient(#e7e3d8 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#e7e3d8 1px,transparent 1px) 0 0/22px 22px;background-blend-mode:normal;outline:1px solid #ddd8cb;outline-offset:-1px}
+.ba .bf{background:#EDBA2C;clip-path:inset(-1% calc(100% - var(--bw)) -1% -1%)}
+.ba svg{position:absolute;inset:0;width:100%;height:100%}
+.ba .bl{position:absolute;top:0;bottom:0;left:var(--bw);width:5px;margin-left:-2.5px;background:var(--lime);pointer-events:none}
+.ba .tg{position:absolute;bottom:10px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;background:rgba(255,255,255,.85)}
+.ba .tb{right:10px;color:var(--mute)}.ba .ta{left:10px;color:var(--ink)}
+.bcap{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;color:var(--mute)}
+.bcap a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+@media(max-width:1000px){.bwrap{display:none}}
+.hero p{margin:clamp(22px,3.4vh,36px) 0 0;max-width:38ch;font-size:clamp(15px,1.2vw,18px);color:#555}
+.hero .hint{display:inline-block;margin-top:12px;font-size:12px;color:var(--mute)}
+.reel{position:absolute;overflow:hidden;background:var(--lime);will-change:clip-path}
+.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.reel video.v{object-fit:contain;background:#F26A62}
+.reel .rc{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;gap:10px;color:#fff;font-size:13px;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none;transition:opacity .3s}
+.reel button{position:absolute;inset:0}
+.rlab{position:absolute;left:var(--px);bottom:24px;font-size:13px;color:var(--mute);transition:opacity .3s}
+.rlab b{color:var(--ink);font-weight:600}
+
+/* works */
+.works{padding-top:clamp(40px,8vh,100px);counter-reset:pj}
+.whd{display:flex;justify-content:space-between;align-items:baseline;padding:0 var(--px) 20px;border-bottom:1px solid var(--line)}
+.whd h2{margin:0;font-size:clamp(28px,3.4vw,52px);font-weight:900;letter-spacing:-.02em}
+.pj{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:clamp(20px,3vw,48px);padding:clamp(40px,8vh,90px) var(--px);border-bottom:1px solid var(--line);padding-right:calc(var(--px) + 70px)}
+.side{position:sticky;top:90px;align-self:start;display:flex;flex-direction:column;gap:12px}
+.side .no{font-weight:900;font-size:clamp(64px,8vw,132px);line-height:.8;letter-spacing:-.015em;color:transparent;-webkit-text-stroke:1.4px var(--ink);transition:color .6s}
+.pj.in .side .no{color:var(--ink)}
+.side h3{margin:8px 0 0;font-size:clamp(20px,1.8vw,28px);font-weight:800;letter-spacing:-.015em;line-height:1.08;text-wrap:balance}
+.side .tg{color:var(--mute);font-size:14px}
+.side .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.side .fb{background:var(--lime);border:1.5px solid var(--ink);padding:7px 14px;font-size:13px;font-weight:600;border-radius:999px;text-decoration:none;transition:background .2s,color .2s}
+.side .fb:hover{background:var(--ink);color:var(--lime)}
+.side .ib{align-self:flex-start;border:1.5px solid var(--ink);padding:7px 14px;font-size:13px;font-weight:600;border-radius:999px;transition:background .2s,color .2s}
+.side .ib:hover{background:var(--ink);color:var(--lime)}
+.pr{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pr .bar{flex:1;height:3px;background:var(--line);overflow:hidden}
+.pr .bar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
+.pr .bar i.on{animation:fill var(--d,5s) linear forwards}
+.pr.ps .bar i{animation-play-state:paused}
+.pr b{color:var(--ink);font-weight:600}
+@keyframes fill{to{transform:none}}
+.frame{position:relative;aspect-ratio:4/3;background:var(--soft);overflow:hidden;cursor:e-resize;touch-action:pan-y}
+.sl{position:absolute;inset:0;clip-path:inset(0 var(--r,100%) 0 var(--l,0));z-index:1}
+.sl.pv{clip-path:inset(0);z-index:2}
+.sl.a{clip-path:inset(0);z-index:3;transition:clip-path .95s cubic-bezier(.75,0,.2,1)}
+.sl img,.sl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sl.a img,.sl.a video{animation:settle 1.6s cubic-bezier(.2,.7,.2,1)}
+@keyframes settle{from{transform:scale(1.08)}}
+.sl.ct img,.sl.ct video{object-fit:contain}
+.sl.coral{background:#F26A62}.sl.soft{background:var(--soft)}
+.frame .edge{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--lime);z-index:4;left:-10px;pointer-events:none}
+.frame .edge.go{animation:edge .95s cubic-bezier(.75,0,.2,1)}
+.frame.rev .edge.go{animation-name:edgeR}
+@keyframes edge{from{left:0}to{left:100%}}
+@keyframes edgeR{from{left:100%}to{left:0}}
+.below{display:flex;align-items:flex-start;gap:14px;margin-top:12px}
+.below .sc{flex:1;font-size:13px;color:var(--mute);padding-top:2px}
+.th{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none;max-width:60%}
+.th::-webkit-scrollbar{display:none}
+.th button{flex:none;width:52px;height:39px;overflow:hidden;opacity:.45;outline:1.5px solid transparent;outline-offset:2px;transition:opacity .25s,outline-color .25s}
+.th button:hover{opacity:.85}
+.th button.a{opacity:1;outline-color:var(--ink)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* index rail */
+.idx{position:fixed;right:var(--px);top:50%;z-index:24;transform:translate(16px,-50%);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.idx.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.idx a{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute);padding:3px 0;transition:color .2s}
+.idx a span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .45s cubic-bezier(.2,.7,.2,1);color:var(--ink);font-weight:600}
+.idx a:hover{color:var(--ink)}
+.idx a.a{color:var(--indigo);font-weight:700}
+.idx a:hover span{max-width:240px}
+.idx a::after{content:"";width:10px;height:2px;background:currentColor;transition:width .3s}
+.idx a.a::after{width:22px}
+.idx .kh{margin-top:10px;font-size:11px;color:var(--mute)}
+.idx kbd{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid #c6c6c6;border-bottom-width:2px;border-radius:4px;background:#fafafa;font:600 11px "Inter Tight",sans-serif;color:var(--ink);transition:background .12s,transform .12s}
+.idx kbd.dn{background:var(--lime);transform:translateY(1px)}
+
+/* info sheet */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(20,20,20,.5);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.scrim.on{opacity:1;visibility:visible}
+.sh{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:82vh;overflow:auto;background:#fff;transform:translateY(101%);transition:transform .7s cubic-bezier(.7,0,.2,1);padding:0 var(--px) 48px;border-top:6px solid var(--lime)}
+.sh.on{transform:none}
+.sh .dh{position:sticky;top:0;display:flex;align-items:center;gap:12px;background:#fff;padding-block:16px;font-size:13px;border-bottom:1px solid #eee}
+.sh .dh b{font-weight:600}.sh .dh .tg{color:var(--mute)}.sh .dh .xb{margin-left:auto}
+.sh .sg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);padding-top:26px}
+.sh h2{margin:0 0 16px;font-size:clamp(24px,2.6vw,38px);font-weight:900;letter-spacing:-.02em;line-height:1.02;text-wrap:balance}
+.sh p{margin:0 0 16px;font-size:15px;line-height:1.6;max-width:64ch}
+.sh .lks{display:flex;flex-wrap:wrap;gap:8px 24px}.sh .lk{font-weight:600;text-underline-offset:3px}
+.sh h3{margin:0 0 8px;font-size:13px;font-weight:600}
+.sh table{width:100%;border-collapse:collapse;font-size:13px}
+.sh td{padding:9px 0;border-top:1px solid #eee;vertical-align:top}
+.sh td:first-child{color:var(--mute);width:42%;padding-right:12px}
+
+
+/* archive */
+.arc{padding:clamp(70px,12vh,140px) var(--px) 0}
+.ahd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 24px}
+.ahd h2{margin:0;font-size:clamp(28px,3.4vw,52px);font-weight:900;letter-spacing:-.02em}
+.ahd p{margin:0;color:var(--mute);font-size:14px;max-width:44ch}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 18px}
+.cats button{border:1.5px solid var(--ink);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;transition:background .25s,color .25s}
+.cats button sup{font-size:10px;margin-left:3px;color:var(--mute)}
+.cats button:hover{background:#fff}
+.cats button[aria-selected=true]{background:var(--ink);color:var(--lime)}
+.cats button[aria-selected=true] sup{color:var(--lime)}
+.rows{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:60px minmax(0,1.6fr) minmax(0,1fr) 28px;gap:16px;align-items:center;width:100%;text-align:left;padding:16px 8px;border-bottom:1px solid var(--line);background:linear-gradient(var(--lime),var(--lime)) no-repeat 0 0/0% 100%;transition:background-size .55s cubic-bezier(.7,0,.2,1),padding .35s;opacity:0;transform:translateY(16px);animation:rin .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes rin{to{opacity:1;transform:none}}
+.row:hover,.row:focus-visible{background-size:100% 100%;padding-left:18px}
+.row .yr{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.row .tt{font-weight:800;font-size:clamp(17px,1.5vw,22px);letter-spacing:-.02em;line-height:1.15}
+.row .fm{font-size:13px;color:var(--mute)}
+.row:hover .yr,.row:hover .fm{color:var(--ink)}
+.row .ar{font-size:18px;transition:transform .35s}
+.row:hover .ar{transform:translateX(4px) rotate(-45deg)}
+.row .mt{display:none}
+.peek{position:fixed;left:0;top:0;z-index:35;width:240px;aspect-ratio:4/3;pointer-events:none;overflow:hidden;opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-4deg);transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.2,1);box-shadow:0 14px 40px rgba(0,0,0,.18);background:var(--soft)}
+.peek.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}
+.peek img{width:100%;height:100%;object-fit:cover;display:block}
+.gal{columns:2;column-gap:10px;margin-top:28px}
+.gal figure{break-inside:avoid;margin:0 0 10px}
+.gal img,.gal video{width:100%;height:auto;display:block;background:var(--soft)}
+.gal figcaption{font-size:12px;color:var(--mute);padding-top:5px}
+@media(max-width:900px){
+  .row{grid-template-columns:64px minmax(0,1fr) 20px;gap:12px;padding:12px 4px}
+  .row .mt{display:block;width:64px;height:48px;object-fit:cover;grid-row:1/3}
+  .row .yr{display:none}.row .fm{grid-column:2;grid-row:2;margin-top:-6px}
+  .row .tt{grid-column:2}.row .ar{grid-column:3;grid-row:1/3}
+  .row:hover,.row:focus-visible{padding-left:4px}
+  .peek{display:none}.gal{columns:1}
+}
+
+/* poetry engine */
+.kp{margin-top:clamp(70px,12vh,140px);background:#101114;color:#f0efe9;padding:clamp(50px,9vh,100px) var(--px)}
+.kp .kg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:clamp(24px,4vw,64px);align-items:start}
+.kp .lb{font-size:12px;font-weight:600;color:var(--lime);margin:0 0 12px;letter-spacing:.04em;text-transform:uppercase}
+.kp h2{margin:0;font-size:clamp(30px,3.6vw,56px);font-weight:900;letter-spacing:-.025em;line-height:1.02}
+.kp p{color:#a9abb2;font-size:15px;line-height:1.6;max-width:42ch;margin:16px 0 0}
+.kp label{display:block;font-size:12px;font-weight:600;color:#a9abb2;margin:26px 0 6px}
+.kp input,.kp textarea{width:100%;background:#16181d;color:#f0efe9;border:1px solid #30333b;padding:10px 12px;font:15px/1.5 "Inter Tight",sans-serif;resize:vertical}
+.kp input:focus,.kp textarea:focus{outline:2px solid var(--lime);outline-offset:-1px;border-color:transparent}
+.kp textarea{min-height:150px;margin-top:6px}
+.kp .kb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kp .go{background:var(--lime);color:#111;padding:10px 18px;font-weight:700;font-size:14px;border-radius:999px;transition:transform .3s cubic-bezier(.2,.9,.2,1.3)}
+.kp .go:hover{transform:scale(1.05)}
+.kp .op{border:1.5px solid #f0efe9;padding:9px 16px;font-weight:600;font-size:14px;border-radius:999px;text-decoration:none;transition:background .2s,color .2s}
+.kp .op:hover{background:#f0efe9;color:#111}
+.kp .scr{position:relative;aspect-ratio:16/10;background:#0b0c0e;outline:1px solid #30333b}
+.kp iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.kp .kn{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:#7c7f87}
+.kp .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kp .ex button{font-size:12px;color:#c9cbd1;border:1px solid #30333b;padding:5px 10px;border-radius:999px}
+.kp .ex button:hover{border-color:var(--lime);color:var(--lime)}
+@media(max-width:900px){.kp .kg{grid-template-columns:minmax(0,1fr)}.kp .scr{aspect-ratio:4/5}.kp .vis{order:-1}}
+/* footer */
+.ft{padding:clamp(70px,12vh,140px) 0 28px;overflow:hidden}
+.mq{display:flex;white-space:nowrap;font-weight:900;font-size:clamp(56px,11vw,190px);line-height:1;letter-spacing:-.025em}
+.mq div{flex:none;animation:mq 28s linear infinite;padding-right:.3em}
+.mq span{color:transparent;-webkit-text-stroke:1.4px var(--ink)}
+.mq span.f{color:var(--ink);-webkit-text-stroke:0}
+.mq .dot{color:var(--lime);-webkit-text-stroke:0}
+@keyframes mq{to{transform:translateX(-100%)}}
+.fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:clamp(40px,7vh,80px) var(--px) 0}
+.fx a,.fx button{display:block;text-align:left;text-decoration:none;border-top:2px solid var(--ink);padding-top:12px;font-size:clamp(20px,2.2vw,34px);font-weight:800;letter-spacing:-.015em;transition:color .2s}
+.fx a small,.fx button small{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:var(--mute);margin-top:4px}
+.fx a:hover,.fx button:hover{color:var(--indigo)}
+.ft .bt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:56px;padding:0 var(--px);padding-right:calc(var(--px) + 90px);font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;top:18px;z-index:60;transform:translate(-50%,-80px);background:var(--ink);color:#fff;padding:9px 14px;font-size:13px;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.toast.on{transform:translate(-50%,0)}
+
+@media(max-width:900px){
+  .pj{grid-template-columns:minmax(0,1fr);padding-right:var(--px);gap:16px}
+  .side{position:relative;top:auto;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:start}
+  .side .no{grid-column:1;grid-row:1/4;font-size:64px;line-height:.85}
+  .side h3{grid-column:2;grid-row:1;margin:0}
+  .side .tg{grid-column:2;grid-row:2}
+  .side .acts{grid-column:2;grid-row:3;margin-top:4px}
+  .pr{grid-column:1/-1;grid-row:4}
+  .sh .dh .tg{display:none}
+  .hl .ln::before,.hl .ln::after{display:none}
+  .idx{display:none}
+  .th{max-width:100%}
+  .below{flex-direction:column-reverse}
+  .cp .g,.sh .sg{grid-template-columns:minmax(0,1fr)}
+  .fx{grid-template-columns:minmax(0,1fr)}
+  .hi{width:62px;height:62px;font-size:14px}
+}
+@media(max-width:560px){.clk{display:none}.hl .ln::before,.hl .ln::after{font-size:10px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .stage{height:auto}.pin{position:relative;height:auto;overflow:visible;padding-bottom:40px}
+  .hero{position:relative;left:auto;right:auto;top:auto;padding:110px var(--px) 40px}
+  .reel{position:relative;inset:auto!important;margin-inline:var(--px);aspect-ratio:16/9;clip-path:none!important}
+  .rlab{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#" aria-label="beforeAfter Studio, ke atas"><svg viewBox="0 0 276 254.4" aria-hidden="true"><use href="#lg-mark"/></svg>beforeAfter Studio</a>
+  <span class="clk" id="clk">Sigi · --:-- WITA</span>
+</header>
+<button class="hi" type="button" id="openCp" aria-haspopup="dialog" aria-label="Kontak dan tentang studio"><span>Halo!</span></button>
+
+<main>
+<section class="stage" id="stage">
+  <div class="pin">
+    <div class="hero" id="hero">
+      <div class="hl" id="hl">
+        <div class="sk" aria-hidden="true"><em>Dari sketsa</em> jadi buku, identitas, foto, dan gambar yang bergerak.</div>
+        <h1><em>Dari sketsa</em> jadi buku, identitas, foto, dan gambar yang bergerak.</h1>
+        <i class="ln"></i>
+      </div>
+      <p>beforeAfter Studio bekerja dari Sigi, Sulawesi Tengah, untuk penerbit, lembaga, komunitas, dan usaha. Banyak karyanya berakar pada budaya Tanah Kaili.</p>
+      <span class="hint" id="hint">Geser di atas kalimat atau gambar: sebelum ↔ sesudah</span>
+      <div class="bwrap" aria-label="Contoh sebelum dan sesudah dari Kamus Motif Kaudern">
+        <div class="ba" id="ba"><div class="bs" id="bs"></div><div class="bf" id="bf"></div><i class="bl"></i><span class="tg ta">sesudah</span><span class="tg tb">sebelum</span></div>
+        <div class="bcap"><span>Motif kepala kerbau · <span id="bn">01</span>/05</span><a href="#p5" id="bgo">Kamus Motif Kaudern →</a></div>
+      </div>
+    </div>
+    <div class="reel" id="reel" aria-label="Showreel">
+      <video id="rv" muted playsinline preload="auto"></video>
+      <button type="button" id="rnext" aria-label="Cuplikan showreel berikutnya"></button>
+      <div class="rc" id="rcap"><span id="rct"></span><span id="rnum">01 / 04</span></div>
+    </div>
+    <div class="rlab" id="rlab"><b>Showreel</b> · gulir untuk membuka</div>
+  </div>
+</section>
+
+<section class="works" id="karya">
+  <div class="whd"><h2>Karya pilihan</h2><span class="clk" id="wn"></span></div>
+  <div id="list"></div>
+</section>
+
+<section class="kp" id="puisi" aria-labelledby="kpT">
+  <div class="kg">
+    <div>
+      <p class="lb">Eksperimen studio</p>
+      <h2 id="kpT">Kata Bergerak</h2>
+      <p>Mesin puisi konkret buatan beforeAfter Studio. Tulis judul dan beberapa baris, lalu mesin membaca maknanya (air, angin, api, waktu, sepi, tenun, dan lainnya) dan memilih gerak yang cocok untuk huruf-hurufnya.</p>
+      <form id="kpF">
+        <label for="kpJ">Judul</label>
+        <input id="kpJ" maxlength="60" value="Teluk">
+        <label for="kpX">Baris puisi</label>
+        <textarea id="kpX" maxlength="600">angin turun dari bukit
+membawa garam ke jendela
+
+air di teluk menghitung
+langkah perahu yang pulang
+
+lalu pelan-pelan
+semuanya jadi cahaya</textarea>
+        <div class="ex" aria-label="Contoh puisi"><button type="button" data-j="Hujan di Sigi" data-t="hujan jatuh satu-satu&#10;di atap seng dan daun kopi&#10;&#10;tanah membuka mulutnya&#10;menelan setiap tetes&#10;seperti doa yang dijawab">Hujan</button><button type="button" data-j="Tenun" data-t="benang merah bertemu benang hitam&#10;di tangan ibu yang sabar&#10;&#10;satu helai menyeberang&#10;satu helai menunggu&#10;lalu kain itu jadi cerita">Tenun</button><button type="button" data-j="Api unggun" data-t="api kecil di tengah lingkaran&#10;menari tanpa suara&#10;&#10;bara naik ke langit&#10;menjadi bintang sebentar&#10;lalu padam dalam gelap">Api</button></div>
+        <div class="kb"><button class="go" type="submit">Gerakkan puisi</button><a class="op" href="puisi/index.html">Buka mesin lengkap ↗</a></div>
+      </form>
+    </div>
+    <div class="vis">
+      <div class="scr"><iframe id="kpI" title="Kata Bergerak: puisi yang bergerak" loading="lazy" allow="fullscreen"></iframe></div>
+      <div class="kn"><span id="kpN">Gerak dipilih otomatis dari makna puisi</span><span>Kata Bergerak · beforeAfter Studio</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="arc" id="arsip">
+  <div class="ahd"><h2>Arsip</h2><p>Karya lain sejak 2012, dipilah per kategori. Klik satu judul untuk melihat gambar dan ceritanya.</p></div>
+  <div class="cats" id="cats" role="tablist" aria-label="Kategori arsip"></div>
+  <div class="rows" id="rows" role="tabpanel"></div>
+</section>
+</main>
+
+<footer class="ft">
+  <div class="mq" aria-hidden="true"><div><span>before</span><span class="dot">●</span><span class="f">After</span> <span>Studio</span> <span class="dot">●</span> </div><div><span>before</span><span class="dot">●</span><span class="f">After</span> <span>Studio</span> <span class="dot">●</span> </div></div>
+  <div class="fx">
+    <button type="button" data-copy="beforeafter2012@gmail.com">Email <small>beforeafter2012@gmail.com · klik untuk menyalin</small></button>
+    <a href="https://www.instagram.com/beforeafter_studio/">Instagram ↗ <small>@beforeafter_studio</small></a>
+    <a href="https://wa.me/6285241360616">WhatsApp ↗ <small>0852 4136 0616</small></a>
+    <a href="https://fliphtml5.com/id/home/wmxpw" target="_blank" rel="noopener">FlipHTML5 ↗ <small>Semua buku dan majalah digital</small></a>
+  </div>
+  <div class="bt"><span>© 2026 beforeAfter Studio. Hak cipta dilindungi.</span><span>Sigi, Sulawesi Tengah</span></div>
+</footer>
+
+<nav class="idx" id="idx" aria-label="Indeks karya"></nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shT" tabindex="-1"></aside>
+
+<div class="cp" id="cp" role="dialog" aria-modal="true" aria-label="Kontak dan tentang studio">
+  <button class="xb" type="button" id="closeCp">× Tutup</button>
+  <div class="g">
+    <div>
+      <p class="lb rv" style="--k:0">Hubungi kami</p>
+      <ul class="big rv" style="--k:1">
+        <li><button type="button" data-copy="beforeafter2012@gmail.com">Email<small>salin alamat</small></button></li>
+        <li><a href="https://www.instagram.com/beforeafter_studio/">Instagram<small>↗</small></a></li>
+        <li><a href="https://wa.me/6285241360616">WhatsApp<small>↗</small></a></li>
+        <li><a href="https://fliphtml5.com/id/home/wmxpw" target="_blank" rel="noopener">Flipbook<small>FlipHTML5 ↗</small></a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="lb rv" style="--k:2">Tentang</p>
+      <p class="ab rv" style="--k:3">Kami menata buku dan majalah, merancang identitas, memotret, dan membuat motion graphic sejak 2012.</p>
+      <p class="ab rv" style="--k:4">Banyak karya berangkat dari arsip dan budaya Tanah Kaili, dari ensiklopedi budaya agraris sampai kamus motif.</p>
+      <ul class="ly rv" style="--k:5"><li>Desain dan tata letak buku<span>InDesign</span></li><li>Identitas visual<span>Logo, panduan merek</span></li><li>Fotografi<span>Produk, dokumenter</span></li><li>Video dan motion graphic<span>After Effects</span></li><li>Konten media sosial<span>Reels, carousel</span></li></ul>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg-mark" viewBox="0 0 276 254.4"><path fill="currentColor" fill-rule="evenodd" d="M0 0L0 153.6L0.2 153.8L0.8 160.8L2.4 169.3L4.2 175.8L6.4 182L10.4 190.7L14.8 198.2L19.2 204.3L23.9 209.8L28.5 214.4L33.3 218.5L38.5 222.3L44.3 225.8L51.3 229.2L57.8 231.6L62.8 233L68.9 234.2L76.8 235L83.7 235L90.4 234.4L97.8 233L104.6 231L112 228L118.4 224.6L123.1 221.6L129.4 216.8L123.5 207.9L117.9 197.1L112.7 184.2L108.4 170.7L104.2 175.5L101.3 178.2L97.6 180.9L93.1 183.3L88.8 184.8L85.7 185.5L82.1 185.9L76.4 185.7L73 185.1L69 183.9L64 181.5L60.7 179.3L56.1 175.2L53.1 171.6L50.5 167.6L48.5 163.5L46.7 158.3L45.7 153.3L45.3 148.8L45.5 143.3L46.3 138.2L47.3 134.5L49.5 129.1L51.9 124.9L54.5 121.4L57.6 118.1L61.1 115.2L64.9 112.8L69.3 110.8L73.4 109.6L78.7 108.9L83 109L86.4 109.6L90.1 110.8L93.8 112.6L97.8 115.2L103.6 120.5L106.5 124L109.2 127.9L112.7 134.5L114 137.7L115.4 142.2L116.4 147.4L117 154L118 161L119.6 169.3L122.8 180.5L126.3 189.2L131.7 199.4L136.5 206.8L139.3 210L144.2 214.8L151.1 220.4L156.5 224L160.2 226.1L165.3 228.6L169.2 230.2L178.2 233L183.1 234L189.2 234.8L198.7 235L203.9 234.6L210.2 233.6L214.5 232.6L220.3 230.8L224.9 229L230.1 226.5L230.3 226.7L230.4 254.3L261.3 254.3L263.5 253.8L267 252.4L269.2 251L271.6 248.8L273.3 246.6L274.3 244.8L275.3 242.1L275.9 239.1L275.9 144.9L275.7 144.7L275.5 139.4L274.9 134.1L273.1 124.7L271.3 118.4L268.9 111.8L264.9 103.3L261.9 98.1L256.8 90.8L252.7 85.9L246.5 79.7L240.5 74.8L235.7 71.5L228.6 67.5L224.2 65.5L219.5 63.7L211.7 61.5L204.7 60.3L198.7 59.8L190.3 59.9L182.2 60.9L176.1 62.3L169.8 64.3L163.6 66.9L158.6 69.5L152.6 73.3L146.3 78.1L152.5 87.4L157.2 96.3L160 102.6L162.6 109.3L167.3 124.1L171.6 119.3L175 116.2L178.7 113.6L182.9 111.4L187.7 109.8L192.3 109L197.1 108.9L200.3 109.2L204.7 110.2L208.7 111.7L213.1 114.1L217.2 117.2L219.9 119.8L222.8 123.3L226 128.5L227.8 132.5L229.2 136.9L230.2 142.1L230.4 144.1L230.2 152.5L229.2 157.7L227.4 163.2L225.2 167.7L222.2 172.2L217.9 176.9L215 179.3L211 181.9L206.7 183.9L201.9 185.3L197.2 185.9L191.8 185.7L187.2 184.7L184.4 183.7L180.7 181.9L177.8 180.1L174.4 177.5L170.6 173.8L168.7 171.6L166.4 168.4L164.3 164.9L162.7 161.6L160.7 156L159.5 150.2L159.3 147L157.9 137.7L156.3 129.7L153.7 119.6L150.5 109.9L146.9 101.3L141.7 91.7L138.1 86.6L132.3 80.6L126.9 76L122.2 72.6L116.5 69.1L111.8 66.7L107.1 64.7L102.5 63.1L97.4 61.7L91 60.5L85.5 59.9L77.2 59.8L72.8 60.1L67.2 60.9L61.7 62.1L55.8 63.9L51.1 65.7L45.8 68.2L45.6 68L45.6 13L45 9.8L43.5 6.5L42.3 4.9L39.1 2.1L36.7 0.9L33.6 0Z"/></symbol></svg>
+
+<script>
+{
+const D = [{"t": "Motion Graphic Seduh Manual Dua Belas Coffee", "s": "Reels 15 detik tentang slow bar dan seduh manual.", "d": "Motion graphic vertikal 15 detik untuk Reels Dua Belas Coffee, co-library dan coffee slow bar di Palu. Biji kopi dari logo berputar masuk lalu membesar menjadi latar, dripper V60 turun ke atas gelas server, dan kettle leher angsa menuang air panas sambil berputar seperti tangan barista. Kopi menetes, dripper diangkat, lalu sleeve coral bergambar dua biji kopi melingkari gelas dan meluas memenuhi layar. Tiga menu slow bar, V60, Hot Pour Over, dan Japanese Iced Coffee, muncul bergantian sebelum bidang coral menyusut menjadi monogram “db”. Video ditutup logo, tagline “Co-Library & Coffee Slow Bar”, dan alamat kedai di atas foto kopi yang dituang. Seluruh animasi dibangun sebagai kode lalu dirender 4K, dan efek suaranya dirancang untuk setiap ketukan.", "f": "Motion graphic · 15 detik · vertikal 9:16", "y": 2026, "k": "video", "cr": [["Motion graphic & suara", "beforeAfter Studio"]], "u": "https://www.instagram.com/duabelascoffee.by_fitgo/", "ul": "@duabelascoffee.by_fitgo", "tags": "Motion graphic, Desain suara", "g": [{"s": "karya/duabelas-motion.mp4", "c": "Putar video", "p": "karya/duabelas-motion-3-4.jpg", "w": 1080, "h": 1920}, {"s": "karya/duabelas-motion-1-0.jpg", "c": "Biji kopi dari logo berputar masuk", "p": null, "w": 1080, "h": 1920}, {"s": "karya/duabelas-motion-5-6.jpg", "c": "Seduh pelan, sleeve coral di gelas server", "p": null, "w": 1080, "h": 1920}, {"s": "karya/duabelas-motion-8-4.jpg", "c": "Menu slow bar di bidang coral", "p": null, "w": 1080, "h": 1920}, {"s": "karya/duabelas-motion-14-5.jpg", "c": "Penutup: logo, tagline, dan alamat", "p": null, "w": 1080, "h": 1920}]}, {"t": "Ensiklopedi Jejak Budaya Agraris di Dolo Barat", "s": "Ensiklopedi budaya agraris Kabupaten Sigi.", "d": "Desain sampul dan tata letak isi “Ensiklopedi: Jejak Budaya Agraris di Dolo Barat — tradisi lisan, manuskrip, adat istiadat, ritus, pengetahuan tradisional, teknologi tradisional, dan bahasa”. Disusun Kololio Kreativa Indonesia dalam program Fasilitasi Pemajuan Kebudayaan 2026 bersama Balai Pelestarian Kebudayaan Wilayah XVIII, diterbitkan CV. Faqih Karya Publishing (cetakan pertama, November 2026). Sampul hijau tua memakai foto arsip hitam-putih petani dan kerbau di sawah. Isinya disusun per bab dengan halaman pembuka hijau penuh, peta sebaran per desa, dan entri bergambar dengan label judul serta keterangan kategori, siklus tani, wilayah, dan narasumber.", "f": "Buku 15,5 × 23 cm · x + 130 halaman · sampul dan isi", "y": 2026, "k": "layout", "tags": "Desain sampul, Tata letak, Infografis", "g": [{"s": "karya/dolo4-meja.jpg", "c": "Mockup buku di meja perpustakaan", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo3-depan-belakang.jpg", "c": "Mockup sampul depan dan belakang", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo4-terbuka.jpg", "c": "Mockup buku terbuka, peta sebaran OPK", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo2-isi-bab1.jpg", "c": "Isi, pembuka Bab I Tradisi Lisan", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo2-isi-peta1.jpg", "c": "Isi, peta sebaran OPK Kecamatan Dolo Barat", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo2-isi-bab2.jpg", "c": "Isi, pembuka Bab II Manuskrip", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo2-isi-kutika.jpg", "c": "Isi, entri Kutika", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo2-isi-badakumba.jpg", "c": "Isi, entri Bada Kumba", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo2-isi-putu.jpg", "c": "Isi, entri Putu", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo2-isi-bab8.jpg", "c": "Isi, pembuka Bab VIII Objek Diduga Cagar Budaya", "p": null, "w": 1600, "h": 1200}, {"s": "karya/dolo2-isi-peta8.jpg", "c": "Isi, peta sebaran ODCB", "p": null, "w": 1600, "h": 1200}], "fl": "https://online.fliphtml5.com/wmxpw/nfcb/"}, {"t": "Identitas Visual Nompaova", "s": "Emblem dan panduan identitas lagu nina bobo Kaili.", "d": "Logo dan panduan identitas untuk Nompaova, nyanyian buaian suku Kaili yang diposisikan sebagai pendidikan pertama bagi anak, pada rentang 7 hari sampai 7 bulan awal kehidupan. Logonya dibangun dari rima vokal a-e-i-o yang terus diulang dalam nyanyian: susunan bunyi yang tegak diputar menjadi tumpukan oval mendatar, melambangkan ayunan buaian yang melindungi. Oval teratas berwarna emas melambangkan Ntomanuru, pembawa terang, sebagai harapan orang tua agar anak selalu mendapat bimbingan. Paletnya Coronation Blue #21215D (Langi dan Uve, langit dan air) dengan aksen Tech Gold #D9BA53 (Bula Bulava, emas), dalam proporsi 60% biru, 30% ruang kosong, dan 10% emas. Panduan sebelas halaman ini juga memuat anatomi simbol dan brand matrix yang menautkan tiap elemen ke filosofi Kaili.", "f": "Panduan identitas 11 halaman · logo", "y": 2026, "k": "desain", "tags": "Identitas visual, Panduan merek", "g": [{"s": "karya/nompaova-guide-1.jpg", "c": "Panduan, sampul", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-2.jpg", "c": "Esensi brand: pendidikan pertama", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-3.jpg", "c": "Rentang waktu emas, 7 hari sampai 7 bulan", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-4.jpg", "c": "Visualisasi frekuensi rima", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-5.jpg", "c": "Primary mark", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-6.jpg", "c": "Anatomi simbol", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-7.jpg", "c": "Filosofi puncak: Ntomanuru", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-8.jpg", "c": "Palet warna, Coronation Blue", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-9.jpg", "c": "Palet warna, Tech Gold", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-10.jpg", "c": "Hierarki visual dan proporsi ruang kosong", "p": null, "w": 1638, "h": 1158}, {"s": "karya/nompaova-guide-11.jpg", "c": "Brand matrix", "p": null, "w": 1638, "h": 1158}]}, {"t": "Aset Ilustrasi Film Dokumenter Gambar Cadas Sombori", "s": "Motion design ilustrasi untuk film dokumenter pendek.", "d": "Motion design aset ilustrasi untuk film dokumenter pendek “Gambar Cadas Sombori”. Ilustrasi karya @naldicante digerakkan menjadi rangkaian adegan: rombongan manusia purba berjalan melintasi bukit cadas oranye, cap tangan merah dicetak di dinding gua, tiga pemburu berdiri di atas perahu, gambar ikan paus dan figur manusia di dinding cadas, hingga judul film yang tergores di batu. Foley dan musik dalam video ini ditambahkan khusus untuk keperluan konten.", "f": "Motion design · 1 menit 50 detik", "y": 2024, "k": "video", "cr": [["Produksi", "hbf.std"], ["Produser", "mhdsinema"], ["Sutradara & editor", "fauzanjoen"], ["Kamera", "jendralpohon"], ["Ilustrator", "naldicante"], ["Motion design", "beforeAfter Studio"], ["Perekam suara", "iunsuneon"], ["Pencahayaan", "az_yotolembah"]], "tags": "Motion design", "g": [{"s": "karya/sombori.mp4", "c": "Putar video", "p": "karya/sombori-106.jpg", "w": 1600, "h": 900}, {"s": "karya/sombori-3.jpg", "c": "Rombongan manusia purba di bukit cadas", "p": null, "w": 1600, "h": 900}, {"s": "karya/sombori-34.jpg", "c": "Cap tangan di dinding gua", "p": null, "w": 1600, "h": 900}, {"s": "karya/sombori-50.jpg", "c": "Pemburu di atas perahu", "p": null, "w": 1600, "h": 900}, {"s": "karya/sombori-74.jpg", "c": "Gambar ikan paus di dinding cadas", "p": null, "w": 1600, "h": 900}]}, {"t": "Kamus Motif Kaudern", "s": "Katalog 329 motif seni rupa Sulawesi Tengah.", "d": "Desain, ilustrasi, dan tata letak “Kamus Motif Kaudern”, katalog 329 motif seni rupa Sulawesi Tengah dari koleksi dan catatan ekspedisi Walter Kaudern (1917–1920), berdasarkan Art in Central Celebes (Göteborg, 1944). Terbitan beforeAfter Studio. Setiap motif digambar ulang sebagai vektor dari plat asli dengan palet lima tinta, lalu disusun dalam dua belas bagian — dari petonoe kepala kerbau hingga siga ikat kepala — lengkap dengan halaman objek pilihan, studi anatomi motif, glosarium, dan konkordansi. Sampulnya berupa kisi motif warna-warni di atas hijau tua.", "f": "Buku A4 · 100 halaman", "y": 2026, "k": "layout", "tags": "Riset visual, Ilustrasi vektor, Tata letak", "g": [{"s": "karya/kamus-berdiri.jpg", "c": "Mockup buku berdiri", "p": null, "w": 1600, "h": 1200}, {"s": "karya/kamus-depan-belakang.jpg", "c": "Mockup sampul depan dan belakang", "p": null, "w": 1600, "h": 1200}, {"s": "karya/kamus-terbuka.jpg", "c": "Mockup buku terbuka, studi objek petonoe", "p": null, "w": 1600, "h": 1200}, {"s": "karya/kamus-isi-daftar.jpg", "c": "Isi, Daftar isi dan pengantar", "p": null, "w": 1414, "h": 1000}, {"s": "karya/kamus-isi-petonoe.jpg", "c": "Isi, Bagian II Petonoe pada Kain", "p": null, "w": 1414, "h": 1000}, {"s": "karya/kamus-isi-ayam.jpg", "c": "Isi, Bagian V Ayam, Enggang, dan Bulu", "p": null, "w": 1414, "h": 1000}, {"s": "karya/kamus-isi-matahari.jpg", "c": "Isi, Bagian IX Matahari, Bintang, Bulan", "p": null, "w": 1414, "h": 1000}, {"s": "karya/kamus-isi-siga.jpg", "c": "Isi, Tangga ikat kepala dan galeri siga", "p": null, "w": 1414, "h": 1000}], "fl": "https://online.fliphtml5.com/wmxpw/Kamus_Motif_Kaudern_Katalog_Museum/", "kd": "kamus/index.html"}, {"t": "Dokumentasi Upacara Adat Balia", "s": "Malam balia di Desa Kumbasa, Donggala: syair, trans, dan bara api.", "d": "Dokumentasi foto pertunjukan balia, upacara adat Kaili, pada Minggu malam 6 November 2022 di Desa Kumbasa, Kecamatan Sindue, Donggala, sekitar 40 kilometer dari Palu. Pertunjukan malam itu dipimpin Nenek Bungacina, seorang sando atau penyembuh berusia 77 tahun, yang melantunkan syair dan doa. Saat situasi trans memuncak, para penari dan sejumlah penonton masuk ke arena, menginjak bara api, bahkan ada yang menggenggam bara tanpa tampak kesakitan. Foto-fotonya merekam suasana itu apa adanya: nyala api tempurung kelapa, asap, cahaya senter yang menembus kerumunan, dan wajah para penari dalam pakaian adat. Salah satu fotonya terbit di artikel Tutura.id “Menyaksikan tarian balia dan momen trans di Kumbasa”.", "f": "Foto dokumenter · 12 foto", "y": 2022, "k": "foto", "cr": [["Foto", "Moh. Syukuran"]], "tags": "Fotografi dokumenter", "g": [{"s": "karya/balia-02490.jpg", "c": "Api dari tumpukan tempurung kelapa menyala di tengah arena", "p": null, "w": 1600, "h": 907}, {"s": "karya/balia-02647.jpg", "c": "Bara api diinjak saat situasi trans memuncak", "p": null, "w": 1040, "h": 1600}, {"s": "karya/balia-02564.jpg", "c": "Syair dan doa dilantunkan lewat pengeras suara", "p": null, "w": 1600, "h": 919}, {"s": "karya/balia-02593.jpg", "c": "Para penari bergerak di antara asap dan cahaya senter", "p": null, "w": 1600, "h": 846}, {"s": "karya/balia-02517.jpg", "c": "Penonton menyaksikan dari balik asap", "p": null, "w": 1600, "h": 900}, {"s": "karya/balia-02702.jpg", "c": "Penari berpakaian adat kuning menari di bawah cahaya hijau", "p": null, "w": 1600, "h": 917}, {"s": "karya/balia-02765.jpg", "c": "Penari pria menari dengan mata terpejam", "p": null, "w": 1600, "h": 910}, {"s": "karya/balia-02777.jpg", "c": "Potret penari berpakaian adat kuning", "p": null, "w": 978, "h": 1600}, {"s": "karya/balia-02737.jpg", "c": "Penari berkerudung hijau di tengah lingkaran", "p": null, "w": 1600, "h": 900}, {"s": "karya/balia-02703.jpg", "c": "Wajah penari berkerudung hijau", "p": null, "w": 1600, "h": 983}, {"s": "karya/balia-02803.jpg", "c": "Siluet penari dan cahaya senter", "p": null, "w": 1600, "h": 900}, {"s": "karya/balia-02811.jpg", "c": "Pemain gendang mengiringi tarian", "p": null, "w": 954, "h": 1600}, {"s": "karya/balia-tutura.jpg", "c": "Foto terbit di Tutura.id", "p": null, "w": 1280, "h": 1205}]}, {"t": "Buku Saku Kota Palu", "s": "Handbook informasi kota untuk tamu BPK Sulteng.", "d": "Desain sampul dan tata letak isi “Handbook Informasi Kota Palu”, buku saku panduan praktis bagi tamu BPK Perwakilan Provinsi Sulawesi Tengah. Sampulnya memakai ilustrasi Masjid Raya Baitul Khairaat dengan latar Teluk Palu, sampul belakang memakai peta kota. Isinya dibagi delapan bab — Singgah, Cita Rasa, Wajah Tanah Kaili, Jejak Generasi, Denyut Kota, Bebas Kemana Saja, Melangkah Lebih Jauh, dan Untuk Dibawa Pulang — dengan ilustrasi pembuka bab, kartu tempat lengkap dengan alamat, jam buka, harga, dan kode QR Google Maps.", "f": "Buku saku · sampul dan isi", "y": 2026, "k": "layout", "tags": "Desain sampul, Tata letak", "g": [{"s": "karya/saku-berdiri.jpg", "c": "Mockup buku berdiri", "p": null, "w": 1600, "h": 1200}, {"s": "karya/saku-depan-belakang.jpg", "c": "Mockup sampul depan dan belakang", "p": null, "w": 1600, "h": 1200}, {"s": "karya/saku-mockup-isi.jpg", "c": "Mockup halaman isi", "p": null, "w": 1600, "h": 1066}, {"s": "karya/saku-mockup-terbuka.jpg", "c": "Mockup buku terbuka", "p": null, "w": 1600, "h": 1068}, {"s": "karya/saku-isi-4-5.jpg", "c": "Isi, Kota Lima Dimensi dan Daftar Isi", "p": null, "w": 1270, "h": 900}, {"s": "karya/saku-isi-6-7.jpg", "c": "Isi, pembuka bab Singgah", "p": null, "w": 1270, "h": 900}, {"s": "karya/saku-isi-14-15.jpg", "c": "Isi, bab Cita Rasa", "p": null, "w": 1270, "h": 900}, {"s": "karya/saku-isi-20-21.jpg", "c": "Isi, bab Wajah Tanah Kaili", "p": null, "w": 1270, "h": 900}, {"s": "karya/saku-isi-24-25.jpg", "c": "Isi, bab Jejak Generasi", "p": null, "w": 1270, "h": 900}]}, {"t": "Desain Kartu ATM Bank Sulteng", "s": "Tiga kartu ATM bermaskot fauna dan warisan Sulawesi Tengah.", "d": "Usulan desain kartu ATM Bank Sulteng dalam tiga tingkat, masing-masing dengan maskot dari kekayaan Sulawesi Tengah yang digambar bergaya geometris berlapis. Kartu Silver memakai anoa, maskot fauna provinsi yang berani dan kesatria, sejalan dengan nilai antusiasme perusahaan. Kartu Gold memakai maleo, burung endemik Sulawesi yang hidup setia, mandiri, dan produktif, sejalan dengan nilai integritas. Kartu Platinum memakai Palindo, patung megalit terbesar di Lembah Bada yang tengah diusulkan menjadi warisan budaya dunia, sebagai lambang kepercayaan dan hubungan yang tulus dengan nasabah. Ketiganya disatukan oleh motif sero bunga dari Batik Bomba khas Kaili, daun kelor yang tumbuh di hampir seluruh Sulawesi Tengah dan menjadi bahan kuliner Uta Kelo, serta warna yang diambil dari nuansa lembah Palu.", "f": "Kartu ATM · 3 desain · ilustrasi maskot", "y": 2022, "k": "desain", "tags": "Desain kartu, Ilustrasi maskot", "g": [{"s": "karya/atm-cover.jpg", "c": "Sampul digital imaging tiga kartu", "p": null, "w": 1600, "h": 1200}, {"s": "karya/atm-ikhtisar-papan.jpg", "c": "Tiga kartu: Silver, Gold, dan Platinum", "p": null, "w": 1600, "h": 1200}, {"s": "karya/atm-silver-papan.jpg", "c": "Kartu Silver, maskot anoa", "p": null, "w": 1600, "h": 1200}, {"s": "karya/atm-gold-papan.jpg", "c": "Kartu Gold, maskot maleo", "p": null, "w": 1600, "h": 1200}, {"s": "karya/atm-platinum-papan.jpg", "c": "Kartu Platinum, maskot Palindo", "p": null, "w": 1600, "h": 1200}, {"s": "karya/atm-elemen-papan.jpg", "c": "Elemen penyatu: Batik Bomba, warna lembah Palu, daun kelor", "p": null, "w": 1600, "h": 1200}, {"s": "karya/atm-sampul-ilustrasi.jpg", "c": "Ilustrasi Palindo, maleo, dan anoa", "p": null, "w": 1600, "h": 1200}]}, {"t": "Motion Parallax Film Pendek Gunung Pogogul", "s": "Ilustrasi cat air yang digerakkan untuk kisah asal-usul Buol.", "d": "Motion parallax untuk film pendek “Gunung Pogogul” produksi Loga Films, tentang asal-usul Suku Buol menurut kisah yang diturunkan secara lisan. Ilustrasi bergaya cat air karya @mulyadi_.slamet dipisah per lapisan lalu digerakkan dengan kedalaman: Buol yang dulu masih lautan, bahtera Nabi Nuh yang diterjang badai dan berputar di pusaran hingga laut berbuih, air yang perlahan surut, sampai Gunung Pogogul muncul dari balik awan sebagai tempat yang lekat dengan penghuni pertama Buol. Film dibuka dengan rekaman laut dan judul yang muncul di balik dedaunan.", "f": "Motion parallax · 1 menit 14 detik", "y": 2024, "k": "video", "cr": [["Produksi", "Loga Films"], ["Produser", "papa_al"], ["Sutradara", "anchalatief"], ["DOP", "jendralpohon"], ["Ilustrasi", "mulyadi_.slamet"], ["Editor", "onqibengga"], ["Motion parallax", "beforeAfter Studio"], ["Narator", "monickader"]], "tags": "Motion parallax", "g": [{"s": "karya/pogogul.mp4", "c": "Putar video", "p": "karya/pogogul-8.jpg", "w": 640, "h": 360}, {"s": "karya/pogogul-29.jpg", "c": "Bahtera diterjang badai", "p": null, "w": 640, "h": 360}, {"s": "karya/pogogul-47.jpg", "c": "Bahtera berputar di pusaran laut", "p": null, "w": 640, "h": 360}, {"s": "karya/pogogul-67.jpg", "c": "Gunung Pogogul muncul dari balik awan", "p": null, "w": 640, "h": 360}]}, {"t": "Majalah 8 Tahun Instanusantara Palu", "s": "Majalah ulang tahun komunitas penjelajah Sulawesi Tengah.", "d": "Desain sampul dan tata letak majalah “8 Tahun Menjelajah Sulawesi Tengah”, Volume #1, untuk Instanusantara Palu, komunitas yang memperkenalkan Indonesia lewat foto di Instagram. Sampulnya memadukan angka 8 besar bertekstur titik halftone oranye dengan langit malam berbintang dan sebatang pohon di atas bukit, ditutup daftar kabupaten dan kota di Sulawesi Tengah. Sampul belakang oranye penuh memuat logo dan akun @instanusantarapalu. Di dalamnya, foto lanskap dibentangkan selebar dua halaman, seperti liputan Festival Bajo Pasakayyang di Pulau Kaleroang, Morowali, dan ritual Tumpe, diselingi potret satwa endemik, foto bawah laut, dan foto udara dari berbagai kabupaten.", "f": "Majalah 17,5 × 25,5 cm · 92 halaman · sampul dan isi", "y": 2023, "k": "layout", "tags": "Desain sampul, Tata letak majalah", "g": [{"s": "karya/majalah-instanusantara-sampul.jpg", "c": "Mockup sampul depan dan belakang", "p": null, "w": 1800, "h": 1251}, {"s": "karya/majalah-instanusantara-bajo.jpg", "c": "Isi, Festival Bajo Pasakayyang", "p": null, "w": 1800, "h": 1251}, {"s": "karya/majalah-instanusantara-palu.jpg", "c": "Isi, pembuka Palu Kota Multidimensi", "p": null, "w": 1600, "h": 1200}, {"s": "karya/majalah-instanusantara-pulau.jpg", "c": "Isi, foto udara pulau dan terumbu karang", "p": null, "w": 1600, "h": 1200}, {"s": "karya/majalah-instanusantara-tarsius.jpg", "c": "Isi, tarsius", "p": null, "w": 1600, "h": 1200}, {"s": "karya/majalah-instanusantara-penyu.jpg", "c": "Isi, penyu di dasar laut", "p": null, "w": 1600, "h": 1200}, {"s": "karya/majalah-instanusantara-udara.jpg", "c": "Isi, foto udara permukiman pesisir", "p": null, "w": 1600, "h": 1200}, {"s": "karya/majalah-instanusantara-airterjun.jpg", "c": "Isi, air terjun", "p": null, "w": 1600, "h": 1200}, {"s": "karya/majalah-instanusantara-tumpe.jpg", "c": "Isi, liputan Tumpe", "p": null, "w": 1600, "h": 1200}, {"s": "karya/majalah-instanusantara-malam.jpg", "c": "Isi, foto langit malam", "p": null, "w": 1600, "h": 1200}], "fl": "https://online.fliphtml5.com/wmxpw/mkob/"}, {"t": "Identitas Visual Dua Belas Coffee", "s": "Logo kedai kopi dan pengelolaan Instagram-nya.", "d": "Logo dan panduan identitas untuk Dua Belas Coffee, yang Instagram-nya juga dikelola beforeAfter Studio. Angka 12 menjadi pusat identitasnya: pendirinya berasal dari keluarga dua belas bersaudara, usahanya dijalankan oleh anak ke-12, dan anak-anak pendirinya lahir di bulan Desember. Dua belas juga dimaknai sebagai angka siklus dan keseimbangan, seperti dua belas bulan dan dua belas jam. Simbolnya berupa dua bentuk membulat yang saling mengunci, masing-masing dengan celah berbentuk biji kopi, di atas wordmark “DUA belas” dan kata “Coffee”. Paletnya Midnight Navy #171743, Royal Purple Blue #382F83, dan Warm Coral #F26A62, dengan huruf utama Articulat CF.", "f": "Logo, panduan identitas, dan mockup · konten Instagram", "y": 2026, "k": "desain", "u": "https://www.instagram.com/duabelascoffee.by_fitgo/", "ul": "@duabelascoffee.by_fitgo", "tags": "Logo, Identitas visual, Mockup", "g": [{"s": "karya/duabelas-mock2-hero.jpg", "c": "Mockup gelas kopi takeaway", "p": null, "w": 1600, "h": 1200}, {"s": "karya/duabelas-mock2-pack.jpg", "c": "Mockup tas belanja, kemasan biji kopi, dan gelas", "p": null, "w": 1600, "h": 1200}, {"s": "karya/duabelas-mock2-flat.jpg", "c": "Mockup menu, kartu nama, dan tatakan gelas", "p": null, "w": 1600, "h": 1200}, {"s": "karya/duabelas-mock2-sign.jpg", "c": "Mockup papan nama kedai", "p": null, "w": 1600, "h": 1200}, {"s": "karya/duabelas-coral.jpg", "c": "Logo Warm Coral", "p": null, "w": 1600, "h": 1200}, {"s": "karya/duabelas-ungu.jpg", "c": "Logo Royal Purple Blue", "p": null, "w": 1600, "h": 1200}, {"s": "karya/duabelas-navy.jpg", "c": "Logo Midnight Navy", "p": null, "w": 1600, "h": 1200}]}, {"t": "Buku Panduan Pariwisata Parimo", "s": "Panduan wisata dwibahasa Kabupaten Parigi Moutong.", "d": "Desain sampul dan tata letak isi “Buku Panduan Pariwisata Kabupaten Parigi Moutong” (Parigi Moutong Regency Tourism Guidebook) untuk Dinas Pemuda, Olahraga dan Pariwisata Kabupaten Parigi Moutong. Sampulnya berupa kolase foto wisata — bawah laut Teluk Tomini, pulau, rumah adat, dan penari — dengan logo judul ornamental. Halaman isi dwibahasa dibingkai ornamen bunga tropis dan memuat peta kecamatan, informasi jarak, kuliner khas seperti Lalampa Toboli, destinasi bahari dengan foto penuh, festival, dan kode QR lokasi.", "f": "Buku dwibahasa · sampul dan isi", "y": 2026, "k": "layout", "tags": "Desain sampul, Tata letak dwibahasa", "g": [{"s": "karya/parimo-berdiri.jpg", "c": "Mockup buku berdiri", "p": null, "w": 1600, "h": 1200}, {"s": "karya/parimo-depan-belakang.jpg", "c": "Mockup sampul depan dan belakang", "p": null, "w": 1600, "h": 1200}, {"s": "karya/parimo-terbuka.jpg", "c": "Mockup buku terbuka, Pulau Tomini", "p": null, "w": 1600, "h": 1200}, {"s": "karya/parimo-isi-4-5.jpg", "c": "Isi, peta dan informasi jarak", "p": null, "w": 1268, "h": 900}, {"s": "karya/parimo-isi-18-19.jpg", "c": "Isi, Lalampa Toboli", "p": null, "w": 1268, "h": 900}, {"s": "karya/parimo-isi-24-25.jpg", "c": "Isi, Underwater Teluk Tomini", "p": null, "w": 1268, "h": 900}, {"s": "karya/parimo-isi-40-41.jpg", "c": "Isi, Pulau Tomini", "p": null, "w": 1268, "h": 900}, {"s": "karya/parimo-isi-46-47.jpg", "c": "Isi, Festival Teluk Tomini dan Festival Lalampa", "p": null, "w": 1268, "h": 900}]}];
+const REEL = [
+  ['karya/duabelas-motion-cuplikan.mp4','Motion graphic · Dua Belas Coffee',1],
+  ['karya/sombori-cuplikan.mp4','Motion design · Gambar Cadas Sombori',0],
+  ['karya/pogogul-cuplikan.mp4','Motion parallax · Gunung Pogogul',0],
+  ['karya/peta-kopi-vanili-cuplikan.mp4','Video infografis · Kopi dan Vanili Sigi',0]
+];
+const KAT = {layout:'Tata letak',desain:'Desain',video:'Video',foto:'Foto',sosmed:'Media sosial'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const span = (p, a, b) => clamp((p - a) / (b - a));
+const capOf = g => g.c === 'Putar video' ? 'Cuplikan video' : g.c;
+let modal = null;
+
+/* clock */
+const clk = $('#clk');
+const tick = () => { try { clk.textContent = 'Sigi · ' + new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'}).format(new Date()).replace('.',':') + ' WITA'; } catch (e) {} };
+tick(); setInterval(tick, 20000);
+
+/* smooth wheel */
+let target = scrollY, cur = scrollY, smoothing = false;
+const maxY = () => document.documentElement.scrollHeight - innerHeight;
+if (!RM && matchMedia('(pointer:fine)').matches) {
+  addEventListener('wheel', e => {
+    if (modal || e.ctrlKey || e.defaultPrevented) return;
+    if (e.target.closest('.th,textarea')) return;
+    e.preventDefault();
+    if (!smoothing) target = cur = scrollY;
+    target = clamp(target + e.deltaY * (e.deltaMode === 1 ? 32 : 1), 0, maxY());
+    smoothing = true;
+  }, { passive: false });
+  addEventListener('scroll', () => { if (!smoothing) target = cur = scrollY; }, { passive: true });
+}
+const smoothStep = () => { if (!smoothing) return; cur += (target - cur) * .1; if (Math.abs(target - cur) < .5) { cur = target; smoothing = false; } scrollTo(0, cur); };
+const goTo = y => { if (RM) { scrollTo(0, y); return; } target = clamp(y, 0, maxY()); cur = scrollY; smoothing = true; };
+
+/* before/after headline */
+const hl = $('#hl');
+let wT = RM ? 100 : 0, wC = RM ? 100 : 0, intro = !RM, hovering = false;
+if (!RM) setTimeout(() => { wT = 100; setTimeout(() => intro = false, 1400); }, 450);
+const setW = x => { const r = hl.getBoundingClientRect(); wT = clamp((x - r.left) / r.width) * 100; };
+hl.addEventListener('pointermove', e => { if (intro) return; hovering = true; setW(e.clientX); });
+hl.addEventListener('pointerleave', () => { hovering = false; wT = 100; });
+hl.addEventListener('pointerdown', e => { intro = false; setW(e.clientX); });
+
+
+/* before/after card: Kamus motif, sketch → finished tile */
+const MO = [{"vb": "-6 -6 142 224", "d": "M26.5,205C14.8,200 8.5,192.5 4.7,179.3C0.6,164.9 2,156.5 10.8,143.8C18.5,132.6 28.3,126.6 42.5,124.2C48.7,123.1 49.1,121.7 48.6,98.8C48.3,87.9 47.9,78.6 47.6,78.1C47.3,77.7 42.9,76.4 37.8,75.5C22.1,72.4 13.2,65.1 8.4,51.3C3.8,37.7 5.6,27 14.1,17.3C23.8,6.4 31.9,2.9 48.5,2.6C57.1,2.5 57.5,2.6 57.8,4.7C58,6.3 57.1,7.5 54.2,9.4C35,21.5 28.6,34.7 37.7,43.2C42.4,47.6 45.1,47.5 49.5,43C59.6,32.7 75.8,31.9 83.2,41.3L84.9,43.5L89.7,40.8C100.1,35.1 99.8,19.5 89.1,13C83.8,9.7 82.1,6.8 84,4.5C86.5,1.5 91.2,2.6 105,9.3C114.2,13.8 122.5,23.5 124.4,32.3C125.5,36.9 119.3,53.7 115.5,56.6C99.1,69.1 97.3,70.3 88.9,72.9C87,73.5 84.4,74 83.3,74C79.7,74 79.5,75.9 79.5,103.4L79.5,130.4L86.5,132.1C114.1,138.9 131.7,163.9 122.6,183.3C118.4,192 105.3,203.5 98.5,204.3C95.8,204.7 91.4,205.2 88.8,205.6C80.4,206.8 78.6,202.9 84.8,196.9C99,183.2 102.2,173.7 94.8,166.8C86.6,159.3 81.1,158.6 76.6,164.5C72.7,169.6 66.5,170.8 60.1,167.5C57.4,166.2 54.8,164.5 54.5,163.9C53.5,162.4 44.4,163.8 39.8,166.1C28.9,171.6 29,186 39.9,198.2C46.6,205.6 46.4,207.4 39,207.7C34.7,207.9 31.9,207.3 26.5,205Z"}, {"vb": "-6 -6 124 200", "d": "M48.3,184.6C44.3,180.3 38.8,178.8 25.3,178.3C17.9,178 14.8,177.5 13.9,176.4C12.3,174.4 13.4,173.5 19.5,172.1C25.9,170.5 33.5,166.1 38.2,161.3C51.8,147.3 50.2,120.4 35.1,110.4C23.6,102.8 9.8,107.6 12.9,118.2C15,125 10.6,127.7 7,121.8C1.6,112.8 2.4,103.4 9.1,97.7C13.9,93.5 14,94 8.1,88.3C0.7,81.1 0.3,74.2 6.8,63.7C10.3,57.9 12.5,59 12.5,66.5C12.7,85 32.9,87.7 43.5,70.6C48.6,62.2 48.3,46.7 42.7,35.5C39.3,28.7 27.2,19.1 20.2,17.5C12.8,15.9 15.6,10.6 23.4,11.3C31.7,11.9 42.7,9.4 48.6,5.4C54.2,1.6 57.3,1.5 60.6,5.1C63.8,8.7 72.8,11.3 82,11.4C86.7,11.5 91.1,11.9 91.8,12.3C94,13.8 91.3,16.8 87.2,17.5C85.1,17.8 81.2,19.8 78.4,21.9C75.7,23.9 72.8,25.9 71.9,26.2C71.1,26.5 68.4,30 66,33.9C56.9,49 56.8,66.3 65.6,75.4C78.6,88.8 97.4,85.4 98.2,69.5C98.6,62 101.5,60.5 105,66.2C109.6,73.8 106.9,85 98.9,90.9L94.4,94.2L99.6,99.5C108.7,108.6 108.6,117.9 99.3,126.1C93.1,131.5 90.5,129 93.9,121C100.6,105.5 78.8,100.9 68.8,115.7C63.3,123.8 61.5,129.8 61.5,140C61.6,160.4 67.8,168.1 87,171.9C94.3,173.4 95.5,173.9 95.8,175.7C96.3,178.9 93.4,180 87.5,178.9C79.1,177.2 66.1,180.3 60.5,185.1C56,189.1 52.4,188.9 48.3,184.6ZM58.7,104C60.6,101.8 64.2,98.8 66.6,97.4C71.6,94.4 72,93.5 68.5,92.6C67.2,92.3 63.6,90 60.5,87.5C54,82.1 54.8,82.2 49.7,86.3C47.4,88.2 44,90.5 42.2,91.6C38.2,93.9 38.2,94.1 42.6,96.5C46.2,98.4 53,105.3 53,107C53,109.1 55.5,107.8 58.7,104Z"}, {"vb": "-6 -6 136 275", "d": "M53,254.3C51.3,249.5 49.2,243 48.5,240C47.7,237 46.3,232 45.4,228.9L43.7,223.2L47.5,216.9C49.6,213.4 52.8,208.5 54.5,206L57.8,201.5L58.4,182L59,162.5L51.1,154.2C41.9,144.6 39.2,143.9 29.5,148.6C16,154.9 11.1,169.3 17.1,185C20.2,193 17.9,213.5 14,213.5C12.3,213.5 12.4,209.1 14.1,202.3C15.4,197.3 14.4,193.6 8.9,184.1C0,168.6 1,152.8 11.6,141.1L15.3,136.9L11.3,132.7C4.8,126 3.5,122.7 3.5,113C3.6,101.5 8,90.3 16.6,79.8C19.9,75.8 22.1,68 21.8,61.9C21.5,57.1 21.7,56.5 23.5,56.5C27,56.5 25.8,71.8 21.6,81.4C18.9,87.7 17,97.2 17,104.9C17,116.2 19.8,121.9 26.3,123.5C27.8,123.9 29.3,124.6 29.6,125.1C30.4,126.4 36.1,126.1 38.7,124.7C39.9,124 45.4,119.5 50.9,114.6L61,105.7L61,89.3L61,73L56.4,63.3C53.8,57.9 51.3,52.7 50.9,51.8C48.8,47.6 49.8,42.8 57.3,21C59.4,14.7 61.4,8.3 61.7,6.8C62.8,0.8 66.5,0.8 67.5,6.8C68.3,11.2 69.8,16.7 71,19.5C73.3,24.6 78,40.3 78.6,44.8C79.2,49.5 79,50.1 73.1,60.2C66.2,71.9 66.3,71.7 65.6,91.5L65.1,105.6L74.9,116.5C88.4,131.3 92.3,132.8 100.1,126.3C108.3,119.4 108.1,107.6 99.6,86.9C95.1,76 94.3,70.7 96.4,65.6C98.9,59.6 100.5,61.5 100.8,70.8L101.1,78.9L107.6,86.1C116.8,96.1 119,101.4 119,113.9C119,125.9 118,129.2 112.4,135C107.3,140.3 107.3,140.2 110.4,144.3C113.5,148.6 115.4,155.3 115.3,162.1C115.2,171.7 113.9,174.4 102,189.5L97.6,195.3L97.2,205.4C97,210.9 96.4,215.9 95.9,216.4C91.7,220.9 91.3,197 95.4,187.2C101.3,173.3 102.5,163 98.9,157C94.5,149.7 92.1,148 86.2,148C79.4,148 75.9,150 69.1,157.9L64,163.7L63.4,183.8L62.7,203.9L65.6,207.6C68.4,211.3 70.9,215.4 72.9,219.6C73.9,221.9 73.7,223.1 69.3,238C62.3,261.6 61.8,263 58.9,263C56.4,263 55.9,262.3 53,254.3ZM67.3,141.6C70.4,138.6 73,135.7 73,135C73,133.5 62.9,122 61.6,122C60.3,122 50,132.1 50,133.3C50,134.4 60.1,147 60.9,147C61.2,147 64.1,144.6 67.3,141.6Z"}, {"vb": "-6 -6 149 314", "d": "M62.2,296.8C61.7,296.1 60.3,293.3 59.1,290.7C52.8,276.1 38.3,265.1 20.5,261.5C12.3,259.8 10,258.7 10,256.4C10,254.6 10.9,254.2 19.4,252C32.9,248.6 44,240.8 48.3,231.8C53.8,220.2 52.4,203.2 45.5,197.2C30.6,184.1 18.8,208.2 30.7,227.3C33.9,232.4 33.5,236.4 29.8,236.8C27.7,237.1 26,235.9 21.2,231.2C8.4,218.2 3.6,203.1 7.1,185.7C8.1,181 8,179.5 6.7,176.8C2.8,168.4 1.6,158 3,145.4C4,136.1 7.2,122.8 9,120.5C9.4,120 10.1,118.4 10.5,117C13.6,106.8 30.3,92.1 39.3,91.7C45.9,91.4 45.6,94.8 38.4,102.8C30.3,111.8 27.6,119.7 27.8,134.2C28,146.4 29.6,151.6 34.2,155.5C38.2,158.8 40.7,158.6 44.4,154.7C54.6,143.8 58.5,124 56,95.8C53.5,68.7 45.7,58.3 22,50.7C9.3,46.6 8.3,45.1 16.2,41.6C19.1,40.3 24,38.7 27,38C36.3,35.7 47.9,29.2 54.2,22.7C59.7,17 61,14.9 64.4,6.7C67.8,-1.7 73.4,0.7 78.9,13C83.8,23.9 104.5,41 112.9,41C115.7,41 117.2,43.3 116.1,46.2C114.8,49.5 113.2,50.6 108.1,51.4C96.6,53.2 82.9,66.4 79,79.5C76.1,89.6 76.1,124.1 79.1,136C81.3,144.5 90.2,156 94.6,156C98,156 102.7,153.2 105.9,149.1C115.6,136.8 109.7,110.5 94.2,97.5C90.8,94.7 90,91.3 92.5,90.4C99.8,87.5 118.2,101.8 125.5,116C136.3,137 135.5,159.8 123.6,175.3L119.9,180.2L121.4,184.1C123.6,189.5 123.4,197.6 120.9,204.6C119.8,207.8 118.6,211.5 118.3,212.8C117.2,217.3 102.7,227.9 99.3,226.6C97.8,226 97.5,219.4 98.9,218.6C102.8,216.2 105.1,204.7 102.8,199.3C99.9,192.5 97,191.6 89.5,195C76.4,201 72.3,219.1 80.4,234.7C83.7,241.1 93.8,247.7 104,250C112.7,252 114.2,252.7 113.8,255.3C113.6,257.1 112.7,257.6 109,258.1C99,259.6 86.2,266.6 79.7,274.3C74.5,280.3 70,288.3 70,291.4C70,296.3 64.7,299.9 62.2,296.8ZM69.9,249.7L64.9,244.6L59.8,249.7L54.7,254.9L59.6,259.3L64.4,263.7L69.7,259.2L74.9,254.7L69.9,249.7ZM69.6,185.8C70.8,183.2 73.2,180.4 76.2,178.2C81.9,174.2 81.9,174 77.6,170.7C75.8,169.3 72.6,165.6 70.6,162.5C67.2,157.5 65,156.2 65,159.3C64.9,161.9 58.7,170.2 55.4,172.2L51.8,174.3L56.4,178.2C58.9,180.3 61.9,183.9 63.1,186C66,191.1 67.2,191 69.6,185.8ZM74,50.1C75.9,48.1 78.6,45.7 80,44.7L82.5,43L79.5,40.7C77.9,39.5 75.1,36.9 73.3,35L70,31.6L65.2,36.1C62.6,38.6 59,41.3 57.2,42C53.1,43.6 53.2,44.1 58.1,47.6C60.4,49.2 63.4,52.2 64.8,54.4L67.3,58.4L68.9,56.1C69.8,54.8 72.1,52.1 74,50.1Z"}, {"vb": "-6 -6 156 255", "d": "M71.3,236.8C70.8,236.1 69.8,233.5 69,231C65.8,220.1 57.8,211.5 46,206.4C40.1,203.8 38.3,203.6 26.5,203.4C15.3,203.2 13.5,202.9 13.2,201.5C12.5,198.5 14.9,197.6 24.7,197.2C41.9,196.5 59,188.2 59,180.4C59,179.5 60.1,177.5 61.5,175.8C63.6,173.4 64,171.8 64,166.8C64,150 43.1,149.9 40.4,166.8C39.8,170.5 40.1,171.1 44,175.4C49.3,181.1 49.1,183.5 43.3,183.4C38.3,183.3 32.5,179.7 27.8,173.7C21.4,165.7 23.4,149.9 31.9,140.9C35.7,137 35.9,137.6 30.3,134.8C22.5,131 16.7,124.4 15.2,118C10.7,97.8 17.2,84.5 34.8,77.9C37.6,76.9 38.4,76.9 39.7,78.3C41.2,79.8 41,80.3 36.6,85C28.7,93.4 27,100.7 31.2,108.1C35.6,116 43.9,118 53.4,113.5C61.5,109.6 63.4,106.4 63.8,94.9C64.8,71 50.7,59.7 16.5,56.9C-3.2,55.3 -3.6,52.5 15.6,51.1C22.1,50.6 29.3,49.4 31.5,48.5C44.4,43.4 54.9,36.1 62.6,26.9C66.3,22.5 67.9,18.3 69.4,9C70.3,3.5 70.8,2.5 72.5,2.5C74.1,2.5 74.6,3.4 75.1,7C77.4,21.8 90.6,37.7 107.5,46C116.1,50.2 117,50.4 128,50.9C138.6,51.5 139.5,51.7 139.5,53.5C139.5,55.3 138.3,55.6 125.5,56.8C103.6,58.8 94.4,62.6 86.8,72.6C82.6,78.2 82.6,78.3 81.6,90.1C80.7,101 80.8,102.3 82.6,105.6C86.1,112.4 93.5,114.7 102,111.6C108.4,109.3 113.5,96.8 110.6,90.8C109.7,89.1 109,86.7 109,85.4C109,84.1 107.6,81.5 105.9,79.6C102.2,75.4 102.8,74 108.1,74C119.8,74 131.1,89.8 131.1,106.1C131.2,119.6 126.3,127.3 113.6,133.9C110,135.7 107,137.5 107,137.7C107,138 109,140.1 111.4,142.5C119.2,150 119.8,159.9 113.4,171.5C110.2,177.2 101.3,182.3 98.6,180.1C96.4,178.3 96.6,176.4 99.3,172.7C103.8,166.7 104.5,163.5 102.5,158.4C98.4,147.6 88.5,148.6 84.6,160.3C82.6,166.3 82.6,167.8 84.6,173.7C89.2,187.1 107.4,197.6 125,196.8C131.5,196.5 132.5,196.7 132.8,198.3C133.2,200.4 132.9,200.5 120.3,201.9C96.9,204.6 81.8,215.2 76.7,232.6C75.3,237.5 73.2,239.2 71.3,236.8ZM76.9,202.6L80.2,199.2L76.9,195.1C75.1,192.8 73.4,191 73.1,191C72.4,191 66,198.6 66,199.4C66,200.1 72.3,205.9 73.1,206C73.4,206 75.1,204.5 76.9,202.6ZM76.6,140.9C78.2,139.2 80.6,137.4 82,136.8C84.4,135.9 84.4,135.8 79,131.1L73.5,126.3L68.3,130.8C62.2,136.1 62.2,135.7 67.8,140.4C73.1,144.8 72.9,144.7 76.6,140.9ZM84.9,51.1C83.6,50.2 80.6,47.8 78.3,45.7C76,43.5 73.7,42 73.3,42.2C72.9,42.3 69.2,45 65.1,48C58.6,52.8 58,53.6 59.6,54.5C60.6,55 64.1,58 67.4,61.1L73.3,66.7L80.3,59.6L87.3,52.6L84.9,51.1Z"}];
+const ba = $('#ba');
+let bi = 0, bT = RM ? 100 : 0, bC = RM ? 100 : 0, onCard = false;
+function drawMotif(i) {
+  const m = MO[i], [x, y, w, h] = m.vb.split(' ').map(Number);
+  const W = 100, H = 125, sc = Math.min(W * .62 / w, H * .62 / h), ox = (W - w * sc) / 2 - x * sc, oy = (H - h * sc) / 2 - y * sc + 2;
+  const tr = `translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${sc.toFixed(4)})`;
+  $('#bs').innerHTML = `<svg viewBox="0 0 100 125" aria-hidden="true"><g fill="none" stroke="#b9b2a1" stroke-width=".35" stroke-dasharray="1.6 1.4"><line x1="50" y1="6" x2="50" y2="119"/><line x1="8" y1="64" x2="92" y2="64"/><circle cx="50" cy="64" r="34"/><rect x="14" y="20" width="72" height="88"/></g><path d="${m.d}" transform="${tr}" fill="none" stroke="#111" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>`;
+  $('#bf').innerHTML = `<svg viewBox="0 0 100 125" aria-hidden="true"><rect x="9" y="12" width="82" height="101" fill="#FFF8E6"/><rect x="9" y="12" width="82" height="4" fill="#1C1916"/><rect x="9" y="109" width="82" height="4" fill="#1C1916"/><rect x="46.5" y="5" width="7" height="7" fill="#D94F43" transform="rotate(45 50 8.5)"/><path d="${m.d}" transform="${tr}" fill="#1C1916"/></svg>`;
+  $('#bn').textContent = pad(i + 1);
+}
+drawMotif(0);
+const setWc = x => { const r = ba.getBoundingClientRect(); wT = clamp((x - r.left) / r.width) * 100; };
+ba.addEventListener('pointermove', e => { if (intro) return; onCard = true; hovering = true; setWc(e.clientX); });
+ba.addEventListener('pointerleave', () => { onCard = false; hovering = false; wT = 100; });
+ba.addEventListener('pointerdown', e => { intro = false; onCard = true; setWc(e.clientX); });
+$('#bgo').addEventListener('click', e => { e.preventDefault(); const el = $('#p5'); if (el) goTo(el.getBoundingClientRect().top + scrollY - 60); });
+if (!RM) setInterval(() => { if (hovering || intro || document.hidden) return; bi = (bi + 1) % MO.length; drawMotif(bi); bC = 0; bT = 100; }, 5200);
+/* showreel */
+const rv = $('#rv'); let ri = 0, loops = 0;
+function playReel(i) {
+  ri = (i + REEL.length) % REEL.length; const [src, cap, v] = REEL[ri];
+  rv.src = src; rv.classList.toggle('v', !!v);
+  $('#rct').textContent = cap; $('#rnum').textContent = pad(ri + 1) + ' / ' + pad(REEL.length);
+  if (!RM) rv.play().catch(() => {});
+}
+rv.addEventListener('ended', () => { if (++loops < 2) { rv.currentTime = 0; rv.play().catch(() => {}); } else { loops = 0; playReel(ri + 1); } });
+$('#rnext').addEventListener('click', () => { loops = 0; playReel(ri + 1); });
+playReel(0);
+
+const stage = $('#stage'), hero = $('#hero'), reel = $('#reel'), rcap = $('#rcap'), rlab = $('#rlab');
+function layout() {
+  const vw = innerWidth, vh = innerHeight, mob = vw < 700;
+  const W = mob ? vw - 32 : Math.min(vw * .9, (vh - 120) * 16 / 9);
+  const H = mob ? Math.min(W * 5 / 4, vh - 150) : W * 9 / 16;
+  Object.assign(reel.style, { width: W + 'px', height: H + 'px', left: (vw - W) / 2 + 'px', top: (vh - H) / 2 + 10 + 'px' });
+}
+
+/* works */
+$('#wn').textContent = D.length + ' proyek · 2023–2026';
+$('#list').innerHTML = D.map((p, i) => {
+  const sl = p.g.map((g, j) => {
+    const r = g.w / g.h, vid = /\.mp4$/.test(g.s), ct = r < 1.15 || r > 1.95;
+    const media = vid
+      ? `<video data-src="${esc(g.s)}" poster="${esc(g.p || '')}" muted playsinline loop preload="none"></video>`
+      : `<img src="${esc(g.s)}" alt="${esc(g.c)}" loading="${i < 1 ? 'eager' : 'lazy'}" width="${g.w}" height="${g.h}">`;
+    return `<div class="sl${j ? '' : ' a'}${ct ? ' ct' : ''}${vid && /duabelas/.test(g.s) ? ' coral' : ''}">${media}</div>`;
+  }).join('');
+  const th = p.g.map((g, j) => `<button type="button" class="${j ? '' : 'a'}" aria-label="Gambar ${j + 1}: ${esc(capOf(g))}"><img src="${esc(g.p || g.s)}" alt="" loading="lazy"></button>`).join('');
+  return `<article class="pj" id="p${i + 1}" data-i="${i}">
+    <div class="side">
+      <span class="no" aria-hidden="true">${pad(i + 1)}</span>
+      <h3>${esc(p.t)}</h3>
+      <span class="tg">${esc(p.tags)}${p.y ? ' · ' + p.y : ''}</span>
+      <div class="acts"><button class="ib" type="button" aria-haspopup="dialog">Info ↑</button>${p.kd ? `<a class="fb" href="${esc(p.kd)}">Buka kamus digital →</a>` : ''}${p.fl ? `<a class="fb" href="${esc(p.fl)}" target="_blank" rel="noopener">Baca flipbook ↗</a>` : ''}</div>
+      <div class="pr"><b class="ci">01</b><span class="bar"><i></i></span><span>${pad(p.g.length)}</span></div>
+    </div>
+    <div>
+      <div class="frame" aria-label="Galeri ${esc(p.t)}, klik untuk gambar berikutnya">${sl}<i class="edge"></i></div>
+      <div class="below"><span class="sc">${esc(capOf(p.g[0]))}</span><div class="th">${th}</div></div>
+    </div>
+  </article>`;
+}).join('');
+
+const P = [...document.querySelectorAll('.pj')].map(el => {
+  const i = +el.dataset.i;
+  const o = { el, i, p: D[i], k: 0, frame: el.querySelector('.frame'), sl: [...el.querySelectorAll('.sl')], edge: el.querySelector('.edge'),
+    th: [...el.querySelectorAll('.th button')], bar: el.querySelector('.bar i'), pr: el.querySelector('.pr'), ci: el.querySelector('.ci'), sc: el.querySelector('.sc'), vis: false, hold: false, tmr: 0 };
+  o.go = (k, dir) => {
+    const n = o.sl.length; k = (k + n) % n; if (k === o.k) { o.run(); return; }
+    if (dir == null) dir = k > o.k ? 1 : -1;
+    const old = o.sl[o.k], nu = o.sl[k];
+    const ov = old.querySelector('video'); if (ov) ov.pause();
+    o.sl.forEach(s => s.classList.remove('pv'));
+    old.classList.remove('a'); old.classList.add('pv');
+    nu.style.setProperty('--r', dir > 0 ? '100%' : '0'); nu.style.setProperty('--l', dir > 0 ? '0' : '100%');
+    void nu.offsetWidth; nu.classList.add('a');
+    o.frame.classList.toggle('rev', dir < 0);
+    o.edge.classList.remove('go'); void o.edge.offsetWidth; if (!RM) o.edge.classList.add('go');
+    clearTimeout(o.tmr); o.tmr = setTimeout(() => old.classList.remove('pv'), 1000);
+    o.k = k;
+    o.th.forEach((t, j) => t.classList.toggle('a', j === k));
+    const t = o.th[k], thr = t.parentElement; thr.scrollTo({ left: t.offsetLeft - thr.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' });
+    o.ci.textContent = pad(k + 1); o.sc.textContent = capOf(o.p.g[k]);
+    o.run();
+  };
+  o.run = () => {
+    const b = o.bar; b.classList.remove('on'); void b.offsetWidth;
+    const v = o.sl[o.k].querySelector('video'); let d = 5;
+    if (v) { if (!v.src) v.src = v.dataset.src; d = 12; if (o.vis) v.play().catch(() => {}); }
+    b.style.setProperty('--d', d + 's'); b.classList.add('on');
+    o.pr.classList.toggle('ps', RM || !o.vis || o.hold);
+  };
+  o.bar.addEventListener('animationend', () => { if (!RM) o.go(o.k + 1, 1); });
+  o.frame.addEventListener('click', () => o.go(o.k + 1, 1));
+  o.th.forEach((t, j) => t.addEventListener('click', () => o.go(j)));
+  el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { o.hold = true; o.pr.classList.add('ps'); } });
+  el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { o.hold = false; o.pr.classList.toggle('ps', RM || !o.vis); } });
+  let sx = null;
+  o.frame.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
+  o.frame.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) { e.stopPropagation(); o.go(o.k + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); } });
+  el.querySelector('.ib').addEventListener('click', () => openInfo(o));
+  o.run();
+  return o;
+});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const o = P[+e.target.dataset.i]; o.vis = e.isIntersecting; o.el.classList.toggle('in', o.vis);
+  const v = o.sl[o.k].querySelector('video'); if (v) { if (o.vis) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }
+  o.pr.classList.toggle('ps', RM || !o.vis || o.hold);
+}), { threshold: .5 });
+P.forEach(o => io.observe(o.el));
+
+/* index rail */
+const idx = $('#idx');
+idx.innerHTML = D.map((p, i) => `<a href="#p${i + 1}" data-i="${i}"><span>${esc(p.t.length > 34 ? p.t.slice(0, 32) + '…' : p.t)}</span>${pad(i + 1)}</a>`).join('') + '<div class="kh"><kbd id="kL">←</kbd> <kbd id="kR">→</kbd> geser</div>';
+const IA = [...idx.querySelectorAll('a')];
+IA.forEach(a => a.addEventListener('click', e => { e.preventDefault(); const el = P[+a.dataset.i].el; goTo(el.getBoundingClientRect().top + scrollY - 60); }));
+const activeP = () => { let best = null, bd = 1e9; P.forEach(o => { const r = o.el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (d < bd) { bd = d; best = o; } }); return best; };
+const press = id => { const k = $(id); if (!k) return; k.classList.add('dn'); setTimeout(() => k.classList.remove('dn'), 160); };
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (modal === 'sh') closeInfo(); else if (modal === 'cp') closeCp(); return; }
+  if (modal || /input|textarea/i.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const o = activeP(); if (!o) return; const r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    e.preventDefault(); const d = e.key === 'ArrowRight' ? 1 : -1; o.go(o.k + d, d); press(d > 0 ? '#kR' : '#kL');
+  }
+});
+
+/* info sheet */
+const sh = $('#sh'), scrim = $('#scrim'); let lastF = null;
+function openInfo(o) {
+  const p = o.p;
+  const rows = [['Format', p.f], ['Kategori', KAT[p.k] || p.k], p.y ? ['Tahun', p.y] : null].concat(p.cr || []).filter(Boolean)
+    .map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+  sh.innerHTML = `<div class="dh"><b>${pad(o.i + 1)} · ${esc(p.t)}</b><span class="tg">${esc(p.tags)}</span><button class="xb" type="button" id="xsh">× Tutup</button></div>
+    <div class="sg"><div><h2 id="shT">${esc(p.s || p.t)}</h2><p>${esc(p.d)}</p><p class="lks">${p.kd ? `<a class="lk" href="${esc(p.kd)}">Buka kamus digital →</a>` : ''}${p.fl ? `<a class="lk" href="${esc(p.fl)}" target="_blank" rel="noopener">Baca di FlipHTML5 ↗</a>` : ''}${p.u ? `<a class="lk" href="${esc(p.u)}">${esc(p.ul || 'Lihat proyek')} ↗</a>` : ''}</p></div>
+    <div><h3>Kredit</h3><table>${rows}</table></div></div>`;
+  lastF = document.activeElement; modal = 'sh'; document.body.classList.add('lock');
+  scrim.classList.add('on'); sh.classList.add('on'); o.hold = true; o.pr.classList.add('ps'); sh._o = o;
+  $('#xsh').addEventListener('click', closeInfo); setTimeout(() => $('#xsh').focus(), 60);
+}
+function closeInfo() {
+  modal = null; document.body.classList.remove('lock'); scrim.classList.remove('on'); sh.classList.remove('on');
+  sh.querySelectorAll('video').forEach(v => v.pause());
+  const o = sh._o; if (o) { o.hold = false; o.pr.classList.toggle('ps', RM || !o.vis); }
+  if (lastF) lastF.focus();
+}
+scrim.addEventListener('click', closeInfo);
+
+
+/* archive */
+const A = [{"t": "10 Tahun Pemantauan Atmosfer Global Bariri", "k": "layout", "y": 2026, "s": "Desain sampul dan layout buku.", "d": "Desain sampul dan tata letak buku “10 Tahun Pemantauan Atmosfer Global Bariri: Rekam Jejak Udara Bersih dan Perubahan Iklim di Jantung Sulawesi (2016–2026)” karya Santy Wulandari, S.Tr., dkk., terbitan Yayasan Nemu.", "f": "Buku · sampul dan isi", "g": [["karya/bariri-sampul.jpg", "Sampul depan, punggung, dan belakang"], ["karya/bariri-halaman-judul.jpg", "Halaman judul"]]}, {"t": "Petambuli", "k": "layout", "y": 2026, "s": "Sampul dan layout isi buku esai budaya dari Sigi.", "d": "Desain sampul dan tata letak isi buku “Petambuli: Esai-esai Budaya dari Sigi” karya Andi Arno, S.Pd, MM, dkk. Di sampul, kolase benda budaya, tenun, hasil bumi, dan lanskap Sigi disusun membentuk peta Kabupaten Sigi. Di halaman isi, judul esai memakai huruf display, teks mengalir mengitari ilustrasi hitam-putih bergaya cukil, dan dialog berbahasa Kaili disusun berdampingan dengan terjemahannya. Diterbitkan atas kerja sama Dinas Perpustakaan dan Kearsipan Kabupaten Sigi dengan Nemu.", "f": "Buku A5 · sampul dan isi", "g": [["karya/petambuli-mockup-berdiri.jpg", "Mockup buku berdiri"], ["karya/petambuli-mockup-depan-belakang.jpg", "Mockup sampul depan dan belakang"], ["karya/petambuli-mockup-terbuka.jpg", "Mockup buku terbuka, halaman 16–17"], ["karya/petambuli-depan.jpg", "Sampul depan"], ["karya/petambuli-belakang.jpg", "Sampul belakang"], ["karya/petambuli-isi-16-17.jpg", "Isi, halaman 16–17"]]}, {"t": "Antologi Kisah Jiwa Waluya", "k": "layout", "y": 2026, "s": "Sampul buku antologi layanan psikolog klinis.", "d": "Desain sampul buku “Antologi Kisah Jiwa Waluya dari Puskesmas Jawa Barat: Perjalanan Advokasi, Implementasi Kebijakan dan Arah Pengembangan Layanan Psikolog Klinis di Puskesmas Jawa Barat”, dengan editor I Putu Ardika Yana. Ilustrasi cat air bernuansa biru dan ungu memadukan gedung puskesmas, tenaga psikolog, dan keluarga.", "f": "Buku · sampul", "g": [["karya/waluya-sampul.jpg", "Sampul depan dan punggung"], ["karya/waluya-terbuka.jpg", "Sampul depan, punggung, dan belakang"]]}, {"t": "Hunian Tetap Sulteng", "k": "layout", "y": 2023, "s": "Buku kisah pembangunan hunian tetap.", "d": "Desain sampul dan tata letak isi buku “Hunian Tetap Sulteng: Merajut Mimpi Hunian untuk Kemanusiaan” untuk PP Urban. Sampulnya memakai foto struktur beton dari sudut rendah dengan judul tebal putih, dan sampul belakang biru polos dengan teks besar samar. Di halaman isi, ada daftar isi bergambar, rubrik Suara Penyintas dengan potret-potret warga, dan halaman profil berfoto hitam-putih.", "f": "Buku · sampul dan isi", "g": [["karya/huntap-sampul.jpg", "Mockup sampul"], ["karya/huntap-isi.jpg", "Mockup halaman isi"], ["karya/huntap-utuh.jpg", "Sampul utuh: belakang, punggung, depan"]]}, {"t": "Kisah Petualangan David Woodard c.s.", "k": "layout", "y": 2022, "s": "Sampul buku sejarah maritim pantai barat Sulawesi.", "d": "Desain sampul buku “Kisah Petualangan David Woodard c.s.: Pantai Barat Sulawesi 1793–1795 — Palu, Donggala, Mandar, Makassar” karya William Vaughan, terbitan NEMU. Siluet tokoh diisi peta Celebes buatan Capt. D. Woodard (1795) dan gambar perahu, di atas pola garis melengkung merah-ungu. Sampul belakang memakai peta lama yang sama sebagai latar.", "f": "Buku · sampul", "g": [["karya/woodard-berdiri.jpg", "Mockup buku berdiri"], ["karya/woodard-depan-belakang.jpg", "Mockup sampul depan dan belakang"], ["karya/woodard-utuh.jpg", "Sampul utuh: belakang, punggung, depan"]]}, {"t": "Mai Jagai Tobui", "k": "layout", "y": 2022, "s": "Buku catatan dari pesisir Balantak.", "d": "Desain sampul dan tata letak isi buku “Mai Jagai Tobui: Catatan dari Pesisir Balantak”, terbitan NEMU. Sampul depan memakai foto senja di pantai dengan judul besar yang tembus pandang, sampul belakang memakai foto bulan terbit di balik pulau. Isinya berformat lanskap: pembuka bab berfoto penuh dengan judul biru tua dalam kotak putih, halaman teks yang lapang, dan foto hitam-putih satu halaman penuh.", "f": "Buku lanskap · sampul dan isi", "g": [["karya/maijagai-mockup.jpg", "Mockup sampul dan isi"], ["karya/maijagai-depan.jpg", "Sampul depan"], ["karya/maijagai-belakang.jpg", "Sampul belakang"], ["karya/maijagai-isi-1.jpg", "Isi, pembuka bab “Dari Sebuah Tugu”"], ["karya/maijagai-isi-2-3.jpg", "Isi, halaman 2–3"], ["karya/maijagai-isi-4-5.jpg", "Isi, halaman 4–5"]]}, {"t": "Panduan Pengelolaan PEM Desa Lombonga", "k": "layout", "y": 2023, "s": "Buku panduan Pusat Evakuasi Masyarakat, Donggala.", "d": "Desain sampul dan tata letak isi buku “Panduan Pengelolaan Pusat Evakuasi Masyarakat (PEM)” untuk Desa Lombonga, Kecamatan Balaesang, Kabupaten Donggala. Sampulnya menampilkan bangunan PEM yang mengadaptasi rumah adat Souraja. Di halaman isi, teks panduan berdampingan dengan foto bangunan, denah, tabel fungsi ruang, dan bagan alur SOP berwarna hijau — kedaruratan, kebersihan, pendataan, penyewaan, hingga pengelolaan sampah.", "f": "Buku A5 · sampul dan isi", "g": [["karya/pem-berdiri.jpg", "Mockup buku berdiri"], ["karya/pem-depan-belakang.jpg", "Mockup sampul depan dan belakang"], ["karya/pem-terbuka.jpg", "Mockup buku terbuka"], ["karya/pem-isi-4-5.jpg", "Isi, halaman 4–5"], ["karya/pem-isi-6-7.jpg", "Isi, halaman 6–7"], ["karya/pem-isi-20-21.jpg", "Isi, bagan SOP Kebersihan"]]}, {"t": "Panduan Pengelolaan PEM Desa Bangga", "k": "layout", "y": 2022, "s": "Buku panduan Pusat Evakuasi Masyarakat, Sigi.", "d": "Desain sampul dan tata letak isi buku “Panduan Pengelolaan Pusat Evakuasi Masyarakat (PEM)” untuk Desa Bangga, Kabupaten Sigi — pasangan buku PEM Desa Lombonga. Sampulnya memakai ilustrasi papan periksa dan warga di depan bangunan PEM beratap merah. Isinya memadukan render bangunan yang mengadaptasi rumah adat Lobo dan Tambi, tabel SOP, serta bagan alur kebersihan dan pengolahan sampah.", "f": "Buku A5 · sampul dan isi", "g": [["karya/bangga-berdiri.jpg", "Mockup buku berdiri"], ["karya/bangga-depan-belakang.jpg", "Mockup sampul depan dan belakang"], ["karya/bangga-terbuka.jpg", "Mockup buku terbuka"], ["karya/bangga-isi-4-5.jpg", "Isi, halaman 4–5"], ["karya/bangga-isi-20-21.jpg", "Isi, bagan SOP Kebersihan dan Perawatan"], ["karya/bangga-isi-26-27.jpg", "Isi, SOP Pengolahan Sampah"]]}, {"t": "Panduan Pengarusutamaan GEDSI dalam REDD+", "k": "layout", "y": 2026, "s": "Buku panduan GEDSI, Provinsi Sulawesi Tengah.", "d": "Desain sampul dan tata letak isi buku “Panduan Pengarusutamaan GEDSI dalam Implementasi, Monitoring REDD+ dan Pelaporan SISREDD+ Provinsi Sulawesi Tengah”. Sampulnya memakai ilustrasi hutan penuh warna dengan warga yang beragam — perempuan, lansia, masyarakat adat, dan pengguna kursi roda. Isinya dipenuhi ilustrasi: halaman pembuka bab bergambar penuh, peta cepat tiap bab dalam tabel, infografis unsur-unsur GEDSI, dan latar ilustrasi tipis di belakang teks.", "f": "Buku · sampul dan isi", "g": [["karya/gedsi-mockup.jpg", "Mockup sampul depan dan belakang"], ["karya/gedsi-terbuka.jpg", "Mockup halaman isi Bab III"], ["karya/gedsi-isi-1.jpg", "Isi, halaman 1"], ["karya/gedsi-isi-2-3.jpg", "Isi, halaman 2–3"], ["karya/gedsi-isi-4-5.jpg", "Isi, halaman 4–5"]]}, {"t": "Bamboo T-Shelter", "k": "layout", "y": 2019, "s": "Buku hunian sementara bambu di Namo, Sigi.", "d": "Desain sampul dan tata letak isi buku “Bamboo T-Shelter: Hunian Sementara Bambu di Namo, Sigi – Sulawesi Tengah” karya Neni Muhidin, terbitan NEMU. Buku dwibahasa (Indonesia–Inggris) setebal lebih dari seratus halaman ini memadukan foto lapangan pascagempa 2018, foto bambu satu bentangan penuh, sketsa etnografi rumah adat dan alat musik bambu, peta, hingga gambar kerja desain huntara bambu.", "f": "Buku · sampul dan isi", "g": [["karya/bamboo-berdiri.jpg", "Mockup buku berdiri"], ["karya/bamboo-depan-belakang.jpg", "Mockup sampul depan dan belakang"], ["karya/bamboo-terbuka.jpg", "Mockup buku terbuka"], ["karya/bamboo-isi-2-3.jpg", "Isi, Pendahuluan"], ["karya/bamboo-isi-36-37.jpg", "Isi, Etnologi Bambu"], ["karya/bamboo-isi-44-45.jpg", "Isi, alat musik bambu"]]}, {"t": "Buku Panduan Wisata Tojo Una-Una", "k": "layout", "y": 2023, "s": "Panduan wisata Kepulauan Togean dan sekitarnya.", "d": "Desain sampul dan tata letak isi “Buku Panduan Wisata Kabupaten Tojo Una-Una, Provinsi Sulawesi Tengah”. Buku berformat lanskap ini menonjolkan foto: pemandangan udara gugusan Kepulauan Togean selebar halaman, potret warga dan nelayan satu halaman penuh, serta bab Diving Togean dengan foto bawah laut. Isinya juga memuat jadwal kapal, fasilitas umum, profil destinasi, dan peta jalur penerbangan.", "f": "Buku lanskap · sampul dan isi", "g": [["karya/touna-sampul.jpg", "Mockup sampul depan dan belakang"], ["karya/touna-terbuka.jpg", "Mockup buku terbuka"], ["karya/touna-isi-12-13.jpg", "Isi, Profil Pariwisata"], ["karya/touna-isi-22-23.jpg", "Isi, destinasi dan foto satu halaman"], ["karya/touna-isi-28-29.jpg", "Isi, air terjun dan potret nelayan"], ["karya/touna-isi-34-35.jpg", "Isi, Diving Togean"]]}, {"t": "Indikator Pembangunan Kota Palu 2014", "k": "layout", "y": 2014, "s": "Buku saku infografis BAPPEDA Kota Palu.", "d": "Desain sampul dan tata letak isi buku saku “Indikator Pembangunan Kota Palu 2014” untuk Badan Perencanaan Pembangunan Daerah dan Penanaman Modal Kota Palu. Data statistik dari BPS, dinas, dan kliping media diolah menjadi infografis — peta wilayah, grafik penduduk, kelahiran dan kematian, tabel fasilitas pendidikan dan kesehatan, ketenagakerjaan, hingga pertumbuhan ekonomi — dalam palet biru petrol, abu-abu hangat, dan aksen oranye. Sampulnya memakai foto Teluk Palu bernuansa sepia dengan judul tulisan tangan berwarna.", "f": "Buku saku · sampul dan isi", "g": [["karya/ipkp-berdiri.jpg", "Mockup buku berdiri"], ["karya/ipkp-depan-belakang.jpg", "Mockup sampul depan dan belakang"], ["karya/ipkp-terbuka.jpg", "Mockup buku terbuka"], ["karya/ipkp-isi-daftar.jpg", "Isi, Daftar isi dan profil Palu"], ["karya/ipkp-isi-penduduk.jpg", "Isi, infografis penduduk dan wilayah"], ["karya/ipkp-isi-kelahiran.jpg", "Isi, grafik kelahiran dan kematian"]]}, {"t": "Logo Seabad Paloe", "k": "desain", "y": 2026, "s": "Merawat ingatan, menyiapkan masa depan.", "d": "Logo peringatan seratus tahun gempa dan tsunami Teluk Palu tahun 1927, “Seabad Paloe — Lingu Bombatalu 1927–2027”, dengan semboyan “Merawat Ingatan, Menyiapkan Masa Depan”. Kata PALOE dibuat besar dan terbelah dua secara mendatar: bagian atasnya merah bata, bagian bawahnya biru tua dan bergeser ke kanan. Di atasnya tertulis SEABAD dengan huruf berjarak lebar, dan di bawahnya LINGU BOMBATALU 1927–2027. Logo ini juga diterapkan pada mockup merchandise peringatan: kaos putih, tas kanvas, mug, pin, ID card dengan lanyard, dan buku catatan bersampul biru tua. Di atas latar gelap, bagian biru tua logo diganti putih, dan di atas latar merah bata, bagian merah batanya diganti krem.", "f": "Logo dan identitas · mockup merchandise", "g": [["karya/seabad-logo.jpg", "Logo Seabad Paloe di atas putih"], ["karya/seabad-merch-flat.jpg", "Mockup merchandise: kaos, tas kanvas, lanyard, pin, dan buku catatan"], ["karya/seabad-merch-mug.jpg", "Mockup mug dengan semboyan"], ["karya/seabad-merch-pins.jpg", "Mockup pin dan ID card"]]}, {"t": "Logo Klinko", "k": "desain", "y": 2018, "s": "Logo layanan laundry dan dry cleaning.", "d": "Logo “Klinko — Laundry & Dry Cleaning”. Wordmark-nya berhuruf tebal dan lebar dalam warna toska; huruf O dibentuk seperti pintu mesin cuci, dengan gelombang air di dalam jendelanya. Tagline “Laundry & Dry Cleaning” berwarna abu-abu ditempatkan di bawah kanan. Logonya diterapkan pada mockup mobil layanan berlivery toska dan putih.", "f": "Logo · aplikasi di kendaraan", "g": [["karya/klinko-van.jpg", "Mockup mobil layanan"], ["karya/klinko-logo.jpg", "Logo Klinko di atas putih"]]}, {"t": "Video Infografis Peta Sistem Komoditas Kopi dan Vanili di Kabupaten Sigi", "k": "video", "y": 2025, "s": "Visualisasi dinamis rantai pasok kopi dan vanili.", "d": "Video infografis “Peta Sistem Komoditas Kopi dan Vanili di Kabupaten Sigi”. Visualisasi dinamisnya memetakan rantai pasok, regulasi, dan tantangan keberlanjutan, menyoroti peran Cagar Biosfer Lore Lindu serta upaya konservasi dan pemberdayaan ekonomi hijau dalam budidaya kedua komoditas unggulan tersebut. Simpul-simpul berwarna untuk regulasi, pemangku kepentingan, rantai pasok, kebijakan, program, dan nilai produk muncul satu per satu lalu terhubung menjadi satu jaringan sistem. Video ini dipresentasikan di pameran “Tiba Sebelum Berangkat”, The Exhibition of Reimagine & Regenerate Central Sulawesi, 13–17 April 2025, di Museum Sulawesi Tengah, Palu.", "f": "Video infografis · 1 menit 46 detik", "g": [["karya/peta-kopi-vanili-18.jpg", ""], ["karya/peta-kopi-vanili.mp4", "Putar video", "karya/peta-kopi-vanili-18.jpg"], ["karya/peta-kopi-vanili-36.jpg", "Simpul-simpul mulai terhubung"], ["karya/peta-kopi-vanili-62.jpg", "Jaringan sistem berkembang"], ["karya/peta-kopi-vanili-97.jpg", "Peta sistem lengkap"]]}, {"t": "Editing dan Color Grading Film Dokumenter Imam Sya’ban", "k": "video", "y": 2023, "s": "Penyuntingan dan pewarnaan film dokumenter tentang jejak sejarah.", "d": "Editing dan color grading untuk film dokumenter “Imam Sya’ban” produksi Halaman Belakang Film, yang dipersembahkan Dinas Kebudayaan Provinsi Sulawesi Tengah. Penyuntingannya membuka film dengan judul yang perlahan muncul di atas batu bertulisan aksara kuno, lalu mengalir ke penuturan arkeolog Drs. Iksam Djorimi, M.Hum. di tengah hutan. Pewarnaannya menjaga hijau hutan tetap lembut dan tidak mencolok, warna kulit hangat dan alami, serta kontras yang halus dalam format layar lebar, sehingga perhatian tetap pada narasumber dan benda yang ia tunjukkan.", "f": "Editing dan color grading · 1 menit 25 detik", "g": [["karya/imam-syaban-27.jpg", ""], ["karya/imam-syaban.mp4", "Putar video", "karya/imam-syaban-27.jpg"], ["karya/imam-syaban-51.jpg", "Arkeolog Drs. Iksam Djorimi, M.Hum. di hutan"], ["karya/imam-syaban-62.jpg", "Narasumber menunjukkan temuan"]]}, {"t": "Video Profil Potensi Investasi Sulawesi Tengah", "k": "video", "y": 2023, "s": "Video profil peluang investasi di sektor unggulan Sulawesi Tengah.", "d": "Video profil untuk Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu (DPMPTSP) Provinsi Sulawesi Tengah yang memperkenalkan peluang investasi provinsi ini kepada calon penanam modal. Video menelusuri sektor-sektor unggulannya: nikel dan mineral strategis lain untuk industri baterai kendaraan listrik, perkebunan kelapa yang menopang produksi Virgin Coconut Oil (VCO), budi daya perikanan, dan industri pengolahan pangan untuk pasar global. Energi terbarukan dan pariwisata ikut diangkat lewat taman nasional, terumbu karang, danau, dan keragaman budayanya. Gambar udara gugusan pulau, kebun kelapa di Banggai, tambak udang, dan gardu induk diselingi wawancara dengan pelaku usaha, petani buah naga, dan Kepala DPMPTSP Sulawesi Tengah, lengkap dengan teks terjemahan bahasa Inggris.", "f": "Video profil · teks bahasa Inggris", "g": [["karya/investasi-pulau.jpg", "Gugusan pulau dari udara"], ["karya/investasi-pantai.jpg", "Kampung pesisir dan wisata pantai"], ["karya/investasi-logo.jpg", "Pembuka dengan logo DPMPTSP"], ["karya/investasi-kelapa.jpg", "Perkebunan kelapa PT SASL and Sons Indonesia, Banggai"], ["karya/investasi-pabrik.jpg", "Pabrik pengolahan kelapa di tepi laut"], ["karya/investasi-hrd.jpg", "Wawancara HRD PT SASL and Sons Indonesia"]], "ln": [["Tonton di YouTube", "https://www.youtube.com/watch?v=gZ87P_ttRmg"]]}, {"t": "Majalah Mosintuwu Edisi I: Ekspedisi Poso", "k": "layout", "y": 2021, "s": "Majalah Institut Mosintuwu tentang budaya, alam, dan potensi bencana di Poso.", "d": "Tata letak Majalah Mosintuwu Edisi I (2021) terbitan Institut Mosintuwu, organisasi masyarakat akar rumput di Poso. Edisi perdana ini memuat liputan khusus Ekspedisi Poso, perjalanan para geolog, arkeolog, antropolog, dan biolog bersama warga menyusuri 40 desa di sekitar Danau Poso pada 2019. Isinya membentang dari asal-usul nama desa (toponimi), jejak Sesar Poso Barat, situs pemakaman tua Watu Makilo, dan ikan endemik Danau Poso, sampai cerita rakyat Pada Marari, kopi Kojo, dan masakan ituwu. Sampulnya memakai foto udara kota di tepi Danau Poso dalam bingkai oranye. Di dalamnya, foto lanskap dan dokumentasi lapangan dibentangkan lebar, berpadu dengan judul rubrik yang tebal dan teks tiga kolom yang lapang.", "f": "Majalah 17,5 × 25,5 cm · 86 halaman isi · tata letak", "g": [["karya/majalah-mosintuwu-sampul.jpg", "Mockup sampul depan dan belakang"], ["karya/majalah-mosintuwu-toponimi.jpg", "Mockup isi, pembuka liputan khusus Toponimi"], ["karya/majalah-mosintuwu-padamarari.jpg", "Mockup isi, cerita rakyat Pada Marari"], ["karya/majalah-mosintuwu-purbakala.jpg", "Mockup isi, Menelusuri Jejak Purbakala Leluhur Poso"], ["karya/majalah-mosintuwu-kopi.jpg", "Isi, Kopi Kojo"], ["karya/majalah-mosintuwu-jongi.jpg", "Isi, Jongi, buah endemik Sulawesi"]], "ln": [["Baca di FlipHTML5", "https://online.fliphtml5.com/wmxpw/lnou/"]]}, {"t": "Desain dan Cetak Baju Anak", "k": "desain", "y": 2026, "s": "Gambar tangan anak-anak dijadikan kaos siap cetak.", "d": "Desain kaos dari gambar tangan anak-anak. Setiap gambar dipindai, latar kertasnya dibersihkan, dan goresan spidol serta krayonnya dijaga apa adanya, lalu ditata sebagai gambar dada pada kaos dengan warna pilihan. Contohnya gambar ASEAN karya Alfi di kaos biru langit, gambar karya Ninda di kaos merah muda, dua gambar karya Adam di kaos hitam dan biru tua, serta gambar keluarga bergandengan tangan yang dibuat dalam tiga versi, “Untuk Ayah”, “Untuk Ibu”, dan tanpa tulisan, di kaos putih. Setiap desain disiapkan sebagai mockup untuk dipilih pemesan, lengkap dengan file siap cetaknya.", "f": "Kaos · olah gambar anak, mockup, dan file siap cetak", "g": [["karya/bajuanak-sampul.jpg", "Empat kaos dari gambar anak"], ["karya/bajuanak-duo-alfi.jpg", "Gambar ASEAN karya Alfi dan kaos biru langitnya"], ["karya/bajuanak-duo-ninda.jpg", "Gambar karya Ninda dan kaos merah mudanya"], ["karya/bajuanak-duo-adam1.jpg", "Gambar karya Adam dan kaos hitamnya"], ["karya/bajuanak-duo-adam2.jpg", "Gambar kedua karya Adam dan kaos biru tuanya"], ["karya/bajuanak-duo-ayah.jpg", "Gambar keluarga versi “Untuk Ayah” dan kaos putihnya"]]}, {"t": "Buku Menu Gardeni2ng", "k": "desain", "y": 2025, "s": "Menu sajian rebusan dan teh herbal.", "d": "Desain buku menu untuk Gardeni2ng, kebun herbal dan kebun sayur. Satu halaman memperkenalkan delapan sajian rebusan, dari ubi cilembu, jagung, singkong, ubi jalar kuning dan ungu, kacang, hingga pisang dan sayur bunga pepaya, masing-masing dengan foto dan keterangan manfaatnya. Halaman lainnya memuat paket Porsi Kecil dan Porsi Jumbo, sambel, sayur daun pepaya, serta teh rosella dan teh telang lengkap dengan harga. Grid hijau tua bergaris hijau muda menyatukan foto-foto makanan dalam satu irama.", "f": "Buku menu · desain dan tata letak", "g": [["karya/menu-gardening-rebusan.jpg", "Halaman pilihan sajian rebusan"], ["karya/menu-gardening-paket.jpg", "Halaman paket porsi dan teh herbal"]]}, {"t": "Foto Produk Gardeni2ng", "k": "foto", "y": 2025, "s": "Sajian rebusan dan teh herbal.", "d": "Foto produk untuk Gardeni2ng, kebun herbal dan kebun sayur, yang juga dipakai di buku menunya. Pemotretan mencakup sajian rebusan seperti jagung dan pisang, sambel dalam cobek kayu, sayur bunga pepaya, serta teh telang dan teh rosella, ditata di atas meja kayu tua dengan wadah tanah liat, anyaman bambu, dan daun pisang.", "f": "Foto produk dan suasana", "g": [["karya/gardening-foto-teh-tangan.jpg", "Teh telang, teh rosella, dan sambel di meja kayu"], ["karya/gardening-foto-suasana.jpg", "Menikmati teh telang bersama sajian rebusan"], ["karya/gardening-foto-sambel.jpg", "Sambel dalam cobek kayu dengan jeruk nipis"], ["karya/gardening-foto-jagung.jpg", "Jagung rebus di atas daun pisang"], ["karya/gardening-foto-pisang.jpg", "Pisang rebus di piring tanah liat"], ["karya/gardening-foto-bungapepaya.jpg", "Sayur bunga pepaya"]]}, {"t": "Foto Produk Dua Belas Coffee", "k": "foto", "y": 2026, "s": "Menu, proses seduh, dan suasana kedai.", "d": "Foto menu dan suasana Dua Belas Coffee, kedai yang Instagram-nya dikelola beforeAfter Studio. Pemotretan mencakup minuman dingin dan panas, proses seduh manual di meja bar, dan suasana kedai yang difoto dari atas.", "f": "Foto produk dan suasana", "g": [["karya/duabelas-fotor-krim.jpg", "Es kopi bertopping krim di meja kayu hitam"], ["karya/duabelas-fotor-jeruk.jpg", "Kopi dua lapis dengan jeruk dan irisan lemon"], ["karya/duabelas-fotor-latte.jpg", "Latte dengan latte art di cangkir keramik bertotol"], ["karya/duabelas-fotor-tuang.jpg", "Kopi saring dituang dari server kaca"], ["karya/duabelas-fotor2-timbang.jpg", "Seduh manual di atas timbangan digital"], ["karya/duabelas-fotor2-seduh.jpg", "Proses seduh manual dengan dripper"]]}, {"t": "Konten Instagram Dua Belas Coffee", "k": "sosmed", "y": 2026, "s": "Feed kedai kopi: foto, reel, poster, dan carousel edukasi.", "d": "Pengelolaan dan desain konten Instagram Dua Belas Coffee, co-library dan coffee slow bar di Palu yang ramah anak dan bebas asap rokok. Feed-nya memadukan foto produk dan proses seduh manual, reel pendek, ilustrasi seduh yang bergerak, poster acara seperti Coffee Omakase Experience bersama KaseOmakase, dan carousel edukasi berbasis riset seperti “Kopi, Menyusui, dan Kesehatan Mental”. Semuanya memakai palet identitas yang sama, coral, navy, dan putih hangat, sehingga feed tampak utuh walau formatnya beragam.", "f": "Feed Instagram · foto, reel, poster acara, carousel", "g": [["karya/sosmed-duabelas-feed.jpg", "Feed Instagram, 12 unggahan terbaru"], ["karya/sosmed-duabelas-sorot-1.jpg", "Poster acara, carousel edukasi, dan foto produk"], ["karya/sosmed-duabelas-sorot-2.jpg", "Ilustrasi bergerak, reel, dan foto proses"]]}, {"t": "Konten Instagram Tutura.id", "k": "sosmed", "y": 2024, "s": "Kartu berita untuk media daring di Palu.", "d": "Konten feed Instagram untuk Tutura.id, media daring berbasis di Palu dengan semboyan “Bertutur jernih, menawarkan perspektif”. Setiap kabar, dari kota, politik, lingkungan, budaya, sampai olahraga, disajikan dalam satu templat: foto penuh, logo di sudut atas, judul tebal di atas pita ungu atau langsung di foto dengan sorotan kuning, baris penulis dan sumber aset, lalu strip kuning di kaki. Ucapan hari besar seperti Idulfitri dan Natal memakai gaya yang lebih tenang dengan warna cokelat dan huruf serif.", "f": "Feed Instagram · kartu berita, carousel, ucapan hari besar", "g": [["karya/sosmed-tutura-feed.jpg", "Feed Instagram, 30 unggahan"], ["karya/sosmed-tutura-sorot-1.jpg", "Kartu berita: kota, lingkungan, budaya, transportasi"], ["karya/sosmed-tutura-sorot-2.jpg", "Ucapan hari besar, Hari Guru, dan data"]]}, {"t": "Konten Instagram Nompaova", "k": "sosmed", "y": 2026, "s": "Catatan digital penelusuran nyanyian pengantar tidur Kaili.", "d": "Konten Instagram untuk Nompaova, catatan digital yang menghimpun cerita penelusuran dan dokumentasi nyanyian pengantar tidur tradisional Suku Kaili, dalam program Fasilitasi Pemajuan Kebudayaan (FPK) 2026. Feed-nya memakai identitas Nompaova yang juga dirancang beforeAfter Studio: biru tua dan emas, foto dokumentasi yang diwarnai biru, dan judul tebal dengan sorotan emas. Isinya mencakup seri Cerita Penelusuran dalam bentuk carousel, dokumentasi dan poster narasumber Sarasehan Nompaova “Menuju Warisan Budaya Tak Benda” (26 Juli 2026), serta poster acara Nyanyian Pengantar Tidur.", "f": "Feed Instagram · carousel, poster, dokumentasi", "g": [["karya/sosmed-nompaova-feed.jpg", "Feed Instagram, 10 unggahan"], ["karya/sosmed-nompaova-sorot-1.jpg", "Poster narasumber, dokumentasi sarasehan, dan poster acara"], ["karya/sosmed-nompaova-sorot-2.jpg", "Seri Cerita Penelusuran"]]}, {"t": "Identitas Visual Lengaru.id", "k": "desain", "y": 2025, "s": "Tutur seru, perspektif baru.", "d": "Logo dan panduan identitas untuk Lengaru.id, dengan tagline “Tutur seru, perspektif baru”. Namanya diambil dari pohon lengaru, tumbuhan lokal yang tumbuh cepat, kuat, rindang, dan daunnya tidak mudah gugur, sebagai lambang pertumbuhan, daya adaptasi, dan keterikatan pada nilai-nilai lokal. Pada huruf A disisipkan ikon daun sebagai elemen visual utamanya. Warna utamanya merah Deep Crimson #A03339, dikembangkan dengan harmoni warna square menjadi ungu #756AF0, kuning #EBD938, dan hijau #6DDE7E, ditambah zaitun #948D76 dan hitam #1E1B1C. Huruf utamanya Agrandir. Panduan tujuh halaman ini memuat variasi logo, filosofi warna, struktur dan ruang kosong logo, contoh penggunaan yang keliru, dan tipografi.", "f": "Panduan logo 7 halaman · logo dan identitas", "g": [["karya/lengaru-guide-1.jpg", "Panduan, sampul"], ["karya/lengaru-guide-2.jpg", "Panduan, logo dan variasi"], ["karya/lengaru-guide-3.jpg", "Panduan, filosofi warna"], ["karya/lengaru-guide-4.jpg", "Panduan, struktur dan ruang kosong logo"], ["karya/lengaru-guide-5.jpg", "Panduan, penggunaan logo yang keliru"], ["karya/lengaru-guide-6.jpg", "Panduan, huruf utama Agrandir"]]}, {"t": "Identitas Visual Kopi Event", "k": "desain", "y": 2025, "s": "Logo, palet, ilustrasi, dan label kemasan kopi petani.", "d": "Identitas visual dan buku panduan untuk Kopi Event, kopi dari biji pilihan petani yang hanya dijual di acara. Wordmark-nya berhuruf tegas dan dinamis; huruf O diubah menjadi ikon botol kemasan yang memuat siluet biji kopi. Tagline “Authentic coffee, directly from farmers, only at events” menonjolkan kopi asli, dukungan bagi petani lokal, dan eksklusivitas di acara, untuk menyasar anak muda. Palet tetradiknya berporos hijau toska #34BDB0 dengan kuning #FCEE3D, ungu #805AA5, dan oranye #EF7D47. Panduan enam halaman ini juga memuat ilustrasi garis sepasang anak muda di acara musik sebagai elemen kemasan, desain label, dan mockup botol.", "f": "Panduan identitas 6 halaman · logo · label kemasan", "g": [["karya/kopievent-guide-1.jpg", "Panduan, sampul"], ["karya/kopievent-guide-2.jpg", "Panduan, logo dan makna"], ["karya/kopievent-guide-3.jpg", "Panduan, palet warna"], ["karya/kopievent-guide-4.jpg", "Panduan, elemen tambahan untuk kemasan"], ["karya/kopievent-guide-5.jpg", "Panduan, contoh label kemasan"], ["karya/kopievent-guide-6.jpg", "Panduan, mockup botol"]]}, {"t": "Narasi Orang Biasa", "k": "layout", "y": 2012, "s": "Profil kampung dan kader Wahana Visi Indonesia ADP Palu.", "d": "Tata letak buku “Narasi Orang Biasa: Profil Kampung dan Kader Wahana Visi Indonesia ADP Palu” karya Neni Muhidin, terbitan Wahana Visi Indonesia (World Vision) ADP Palu, 2012. Sampul oranye memakai mozaik potret warga di sisi kiri dan judul tipis berukuran besar. Delapan kampung — Kayumaboko, Mangu, Kintabaru, Ujuna, Lere, Lekatu, Salena, dan Wana — masing-masing dibuka dengan bentangan foto bernuansa hitam-putih dan judul tebal merah, lalu halaman teks dengan bingkai bersudut, kolase foto, dan palet cokelat, oranye, dan toska.", "f": "Buku 14,8 × 21 cm · sampul dan isi", "g": [["karya/nob-berdiri.jpg", "Mockup buku berdiri"], ["karya/nob-depan-belakang.jpg", "Mockup sampul depan dan belakang"], ["karya/nob-terbuka.jpg", "Mockup buku terbuka, bab Mangu"], ["karya/nob-isi-kayumaboko.jpg", "Isi, pembuka bab Kayumaboko"], ["karya/nob-isi-kayumaboko-2.jpg", "Isi, Kayumaboko"], ["karya/nob-isi-mangu.jpg", "Isi, pembuka bab Mangu"]]}, {"t": "Palu yang Anu", "k": "layout", "y": 2025, "s": "Sampul buku esai warga tentang kota Palu.", "d": "Desain sampul buku “Palu yang Anu: Denyut Kota di Esai Warga”. Foto kota diolah menjadi grafis dua warna, hijau tua dan merah muda, dengan judul tebal yang dimiringkan. Diterbitkan oleh Nemu.", "f": "Buku A5 · sampul", "g": [["karya/anu-mockup-berdiri.jpg", "Mockup buku berdiri"], ["karya/anu-mockup-depan-belakang.jpg", "Mockup sampul depan dan belakang"], ["karya/anu-depan.jpg", "Sampul depan"], ["karya/anu-sampul.jpg", "Mockup buku"], ["karya/anu-utuh.jpg", "Sampul utuh: belakang, punggung, depan"]]}, {"t": "Nanggulipu", "k": "layout", "y": 2023, "s": "Buku profil dan potensi Banggai Kepulauan.", "d": "Desain sampul dan tata letak isi buku “Nanggulipu: Profil dan Potensi Kabupaten Banggai Kepulauan, Provinsi Sulawesi Tengah” untuk Dinas Perpustakaan dan Kearsipan Kabupaten Banggai Kepulauan. Buku berformat lanskap ini memberi ruang luas bagi foto: halaman foto penuh dengan keterangan di atas gambar, pembuka bab dengan judul besar berwarna biru laut, dan teks satu kolom yang lapang.", "f": "Buku lanskap · sampul dan isi", "g": [["karya/nanggulipu-sampul.jpg", "Sampul depan dan belakang"], ["karya/nanggulipu-terbuka.jpg", "Mockup halaman isi"], ["karya/nanggulipu-isi-x-xi.jpg", "Isi, halaman X–XI"], ["karya/nanggulipu-isi-xii-1.jpg", "Isi, pembuka bab Alam"], ["karya/nanggulipu-isi-2-3.jpg", "Isi, halaman 2–3"], ["karya/nanggulipu-isi-4.jpg", "Isi, halaman 4"]]}];
+const CO = ['layout','desain','video','foto','sosmed'];
+const cats = $('#cats'), rows = $('#rows'), peek = document.createElement('div'); peek.className = 'peek'; peek.innerHTML = '<img alt="">'; document.body.appendChild(peek);
+const pimg = peek.querySelector('img');
+const coverOf = e => { const g = e.g[0]; return g[2] || g[0]; };
+cats.innerHTML = CO.filter(k => A.some(e => e.k === k)).map((k, i) => `<button type="button" role="tab" data-k="${k}" aria-selected="${i === 0}">${KAT[k]}<sup>${A.filter(e => e.k === k).length}</sup></button>`).join('');
+function showCat(k) {
+  cats.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
+  const list = A.map((e, i) => [e, i]).filter(([e]) => e.k === k).sort((a, b) => b[0].y - a[0].y);
+  rows.innerHTML = list.map(([e, i], n) => `<button type="button" class="row" data-a="${i}" style="--i:${n}" aria-haspopup="dialog"><img class="mt" src="${esc(coverOf(e))}" alt="" loading="lazy"><span class="yr">${e.y}</span><span class="tt">${esc(e.t)}</span><span class="fm">${esc(e.f || e.s)}</span><span class="ar" aria-hidden="true">→</span></button>`).join('');
+}
+cats.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showCat(b.dataset.k); });
+showCat(cats.querySelector('button').dataset.k);
+let px = 0, py = 0, qx = 0, qy = 0, pOn = false;
+rows.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY;
+  const r = e.target.closest('.row'); if (r) { const src = coverOf(A[+r.dataset.a]); if (pimg.getAttribute('src') !== src) pimg.src = src; if (!pOn) { qx = px; qy = py; } pOn = true; peek.classList.add('on'); } });
+rows.addEventListener('pointerleave', () => { pOn = false; peek.classList.remove('on'); });
+(function pk() { qx += (px - qx) * .18; qy += (py - qy) * .18; peek.style.left = qx + 140 + 'px'; peek.style.top = qy + 'px'; requestAnimationFrame(pk); })();
+rows.addEventListener('click', e => { const r = e.target.closest('.row'); if (r) { peek.classList.remove('on'); openArc(A[+r.dataset.a]); } });
+function openArc(e) {
+  const gal = e.g.map(([s, c, po]) => /\.mp4$/.test(s)
+    ? `<figure><video src="${esc(s)}" poster="${esc(po || '')}" controls playsinline preload="none"></video><figcaption>Video</figcaption></figure>`
+    : `<figure><img src="${esc(s)}" alt="${esc(c || e.t)}" loading="lazy">${c ? `<figcaption>${esc(c)}</figcaption>` : ''}</figure>`).join('');
+  const links = (e.ln || []).map(([l, u]) => `<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('');
+  sh.innerHTML = `<div class="dh"><b>${esc(e.t)}</b><span class="tg">${esc(KAT[e.k] || e.k)} · ${e.y}</span><button class="xb" type="button" id="xsh">× Tutup</button></div>
+    <div class="sg"><div><h2 id="shT">${esc(e.s || e.t)}</h2><p>${esc(e.d)}</p>${links ? `<p class="lks">${links}</p>` : ''}</div>
+    <div><h3>Detail</h3><table><tr><td>Format</td><td>${esc(e.f)}</td></tr><tr><td>Kategori</td><td>${esc(KAT[e.k] || e.k)}</td></tr><tr><td>Tahun</td><td>${e.y}</td></tr></table></div></div>
+    <div class="gal">${gal}</div>`;
+  lastF = document.activeElement; modal = 'sh'; document.body.classList.add('lock'); sh.scrollTop = 0;
+  scrim.classList.add('on'); sh.classList.add('on'); sh._o = null;
+  $('#xsh').addEventListener('click', closeInfo); setTimeout(() => $('#xsh').focus(), 60);
+}
+
+/* poetry engine embed */
+const kpI = $('#kpI'), kpJ = $('#kpJ'), kpX = $('#kpX');
+const kpGo = () => { kpI.src = 'puisi/index.html?embed=1&judul=' + encodeURIComponent(kpJ.value.trim() || 'Tanpa judul') + '&teks=' + encodeURIComponent(kpX.value.trim()); $('#kpN').textContent = 'Menggerakkan “' + (kpJ.value.trim() || 'Tanpa judul') + '”'; };
+$('#kpF').addEventListener('submit', e => { e.preventDefault(); kpGo(); });
+document.querySelectorAll('.kp .ex button').forEach(b => b.addEventListener('click', () => { kpJ.value = b.dataset.j; kpX.value = b.dataset.t; kpGo(); }));
+const kpIO = new IntersectionObserver(es => { if (es[0].isIntersecting) { kpGo(); kpIO.disconnect(); } }, { rootMargin: '300px' });
+kpIO.observe(kpI);
+/* contact: circle reveal from the Halo button */
+const cp = $('#cp'), hiB = $('#openCp');
+const openCp = () => { const r = hiB.getBoundingClientRect(); cp.style.setProperty('--cx', r.left + r.width / 2 + 'px'); cp.style.setProperty('--cy', r.top + r.height / 2 + 'px');
+  lastF = document.activeElement; modal = 'cp'; document.body.classList.add('lock'); cp.classList.add('on'); setTimeout(() => $('#closeCp').focus(), 80); };
+const closeCp = () => { modal = null; document.body.classList.remove('lock'); cp.classList.remove('on'); if (lastF) lastF.focus(); };
+hiB.addEventListener('click', openCp); $('#closeCp').addEventListener('click', closeCp);
+
+/* copy email */
+const toast = $('#toast');
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast.textContent = 'Email tersalin: ' + b.dataset.copy; } catch (e) { toast.textContent = b.dataset.copy; }
+  toast.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('on'), 2400);
+}));
+
+/* frame loop */
+const works = $('#karya'); const kpSec = $('#puisi'), topB = document.querySelector('.top');
+let lastY = -1, lastW = -1, lastH = -1;
+function frame() {
+  smoothStep();
+  /* headline wipe */
+  wC += (wT - wC) * (intro ? .06 : .14);
+  if (Math.abs(wT - wC) < .05) wC = wT;
+  hl.style.setProperty('--w', wC.toFixed(2) + '%');
+  if (intro || hovering) bT = wT;
+  bC += (bT - bC) * (intro ? .06 : (hovering ? .14 : .05));
+  if (Math.abs(bT - bC) < .05) bC = bT;
+  ba.style.setProperty('--bw', bC.toFixed(2) + '%');
+  const y = scrollY;
+  if (y !== lastY || innerWidth !== lastW || innerHeight !== lastH) {
+    lastY = y;
+    if (innerWidth !== lastW || innerHeight !== lastH) { lastW = innerWidth; lastH = innerHeight; layout(); }
+    const p = RM ? 1 : clamp((y - stage.offsetTop) / (stage.offsetHeight - innerHeight));
+    if (!RM) {
+      const ph = ease(span(p, .05, .6));
+      hero.style.transform = `translate3d(0,${-ph * innerHeight * .75}px,0)`;
+      hero.style.opacity = 1 - span(p, .3, .6);
+      /* shutter: slit → full frame */
+      const pv = ease(span(p, .12, .58)), ps = ease(span(p, .0, .3));
+      const iy = 49.6 * (1 - pv), ix = 50 * (1 - ps) * .9 + 2 * (1 - pv);
+      reel.style.clipPath = p <= 0 ? 'inset(50% 50% 50% 50%)' : `inset(${iy}% ${ix}% ${iy}% ${ix}%)`;
+      reel.style.minHeight = '';
+      rv.style.transform = `scale(${1.18 - .18 * pv})`;
+      rcap.style.opacity = pv > .8 ? 1 : 0;
+      rlab.style.opacity = p > .02 && p < .5 ? 1 : 0;
+    }
+    const wr = works.getBoundingClientRect();
+    const inWorks = wr.top < innerHeight * .4 && wr.bottom > innerHeight * .6;
+    idx.classList.toggle('on', inWorks);
+    const kr = kpSec.getBoundingClientRect(); topB.classList.toggle('dk', kr.top < 40 && kr.bottom > 40);
+    if (inWorks) { const o = activeP(); IA.forEach(a => a.classList.toggle('a', o && +a.dataset.i === o.i)); }
+  }
+  requestAnimationFrame(frame);
+}
+layout(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
