@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kata Bergerak</title>
-<meta name="claude:search" content="Kata Bergerak: mesin Teks Bergerak yang memotong puisi menjadi pita kata yang terus bergerak di kanvas. Judul dan isi puisi dianalisis menjadi bidang makna (air, angin, api, gempa, cahaya, waktu, cinta, sepi, tenun dan lainnya) untuk memilih satu dari 24 gerak seperti arus, hujan, pusaran, kawanan, tenun, asap, tumbuh atau rasi. Gerak bisa berevolusi sendiri, disimpan dan dipelajari dari pilihan pengguna, direkam sebagai video, dan disematkan di situs web lewat kode iframe. Puisi panjang tampil bergiliran beberapa pita sekaligus, dan resolusi pratinjau menyesuaikan diri supaya gerak tetap halus. Tampilan studio gelap dengan aksen merah.">
+<meta name="claude:search" content="Kata Bergerak: mesin Teks Bergerak yang memotong puisi menjadi pita kata yang terus bergerak di kanvas. Judul dan isi puisi dianalisis menjadi bidang makna (air, angin, api, gempa, cahaya, waktu, cinta, sepi, tenun dan lainnya) untuk memilih satu dari 24 gerak seperti arus, hujan, pusaran, kawanan, tenun, asap, tumbuh atau rasi. Gerak bisa berevolusi sendiri, disimpan dan dipelajari dari pilihan pengguna, direkam sebagai video, dan disematkan di situs web lewat kode iframe. Pita kata bisa membelah diri menjadi klon yang katanya berkembang: dibalik, dipecah per suku kata, diulang, direnggangkan atau dikawinkan dengan kata lain, dengan catatan kelahiran per generasi. Puisi panjang tampil bergiliran beberapa pita sekaligus, dan resolusi pratinjau menyesuaikan diri supaya gerak tetap halus. Tampilan studio gelap dengan aksen merah.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -191,6 +191,28 @@ details.sec[open] summary::after{content:" −"}
 .tg h3{font-size:13px;color:var(--red);text-transform:uppercase;letter-spacing:.08em;margin:6px 0 2px}
 .tg .row{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
+    <div class="sec">
+      <h2>kata <i>hidup</i></h2>
+      <p class="smp">Pita kata bisa membelah diri. Klonnya lahir dari kepala induk, berbelok ke arah sendiri, dan katanya berkembang: dibalik, dipecah per suku kata, diulang, direnggangkan, atau dikawinkan dengan kata pita lain. Setiap generasi sedikit lebih kecil dan lebih berwarna, lalu memudar dan mati. Sentuh pita dengan kursor untuk memancingnya membelah.</p>
+      <label class="chk"><input type="checkbox" id="kl" checked> Kata berkembang dan mengkloning diri</label>
+      <div class="row">
+        <label>Laju kloning <span class="ro" id="klrv">100%</span><input type="range" id="klr" min="0" max="3" step="0.05" value="1"></label>
+        <label>Kata berubah saat lahir <span class="ro" id="klmv">60%</span><input type="range" id="klm" min="0" max="1" step="0.05" value="0.6"></label>
+      </div>
+      <div class="row">
+        <label>Populasi maksimum<select id="klp"><option value="0" selected>Otomatis</option><option value="40">40 pita</option><option value="70">70 pita</option><option value="110">110 pita</option></select></label>
+        <label>Umur klon<select id="kll"><option value="7">Pendek, 7 detik</option><option value="12" selected>Sedang, 12 detik</option><option value="22">Panjang, 22 detik</option></select></label>
+      </div>
+      <div class="evo" id="klStat"></div>
+      <ol class="born" id="klLog" aria-label="Kelahiran kata terbaru"></ol>
+    </div>
+<style>
+.born{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.born li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:#1b1e24;border-radius:5px;padding:5px 8px}
+.born li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.born li b{color:var(--red);font-weight:600}
+.born li small{color:var(--mu)}
+</style>
     <details class="sec" id="tuneSec">
       <summary>penyetel gerak</summary>
       <p class="smp">Setiap angka genom gerak yang sedang berjalan. Ubahannya langsung terlihat dan bisa disimpan sebagai gerak baru.</p>
@@ -303,34 +325,34 @@ const PR={
   flow:[0,1.5,'Arus','Medan'],fsc:[.3,3,'Skala arus','Medan'],g:[0,2.5,'Gravitasi','Medan'],ga:[-180,180,'Arah gravitasi (derajat)','Medan'],tide:[0,1,'Pasang-surut','Medan'],vort:[-1.5,1.5,'Pusaran','Medan'],att:[0,1.5,'Tarikan pusat','Medan'],burst:[0,1.5,'Ledak berkala','Medan'],orb:[0,1.5,'Orbit','Medan'],sink:[0,1,'Tenggelam ke pusat','Medan'],quake:[0,1.5,'Gempa','Medan'],
   lane:[0,1.5,'Jalur','Kelompok'],lanex:[0,2,'Laju jalur','Kelompok'],weave:[0,1,'Tenun','Kelompok'],flock:[0,1.5,'Kawanan','Kelompok'],sep:[0,1.5,'Jaga jarak','Kelompok'],lines:[0,1,'Garis rasi','Kelompok'],
   wav:[0,.8,'Gelombang huruf','Huruf'],wavf:[.3,3,'Frekuensi gelombang','Huruf'],wavs:[0,5,'Laju gelombang','Huruf'],jit:[0,.12,'Getar','Huruf'],pulse:[0,.35,'Denyut','Huruf'],pulf:[.3,5,'Ritme denyut','Huruf'],fade:[0,1,'Timbul-tenggelam','Huruf'],grow:[0,1,'Tumbuh','Huruf'],upright:[0,1,'Tegak','Huruf'],
-  exr:[0,2,'Sering terbangun','Bangun'],exs:[0,6,'Daya bangun','Bangun'],ext:[0,4,'Liuk saat bangun','Bangun']
+  clone:[0,1.5,'Laju kloning','Hidup'],exr:[0,2,'Sering terbangun','Bangun'],exs:[0,6,'Daya bangun','Bangun'],ext:[0,4,'Liuk saat bangun','Bangun']
 };
-const BASE=Object.assign(Object.fromEntries(Object.keys(PR).map(k=>[k,0])),{sp:.22,turn:.25,wf:.4,fsc:1,ga:90,sep:.3,wavf:1,wavs:1.5,pulf:1.5,exr:.5,exs:4,ext:3,edge:'steer'});
+const BASE=Object.assign(Object.fromEntries(Object.keys(PR).map(k=>[k,0])),{sp:.22,turn:.25,wf:.4,fsc:1,ga:90,sep:.3,wavf:1,wavs:1.5,pulf:1.5,clone:.35,exr:.5,exs:4,ext:3,edge:'steer'});
 const MV={
   mengapung:{n:'Mengapung',d:'Pita mengambang pelan; sesekali satu terbangun, melingkar, lalu tenang.',p:{}},
-  ular:{n:'Ular',d:'Pita terus melata dan melilit, kusut lalu terurai.',p:{sp:.6,turn:1.2,curl:.35,exr:1,exs:4.5,ext:3.2}},
-  arus:{n:'Arus',d:'Kata hanyut mengikuti arus tak terlihat, lalu muncul lagi dari hulu.',p:{sp:1.2,turn:.1,flow:1,exr:.2,exs:1.5,ext:.5,edge:'wrap',wav:.12,wavf:1.5}},
-  hujan:{n:'Hujan',d:'Pita jatuh miring seperti garis hujan dan terus berganti.',p:{sp:2.4,turn:.05,g:1.4,ga:96,edge:'respawn',exr:.1,exs:1,ext:.2}},
-  angin:{n:'Angin',d:'Kata tersapu ke satu arah dan berkibar.',p:{sp:2,turn:.15,g:1,ga:0,edge:'wrap',wav:.25,wavs:3,lane:.35,exs:2}},
-  pusaran:{n:'Pusaran',d:'Kata berputar mengelilingi pusat kanvas.',p:{sp:1.2,turn:.1,vort:1.1,orb:.9,sep:1,att:0,exr:.3}},
-  orbit:{n:'Orbit',d:'Pita beredar pada lingkaran-lingkaran seperti planet.',p:{sp:1,turn:0,orb:1,exr:.2,exs:1}},
-  gelombang:{n:'Gelombang',d:'Baris kata bergeser sementara gelombang menjalar di hurufnya.',p:{sp:.6,turn:0,lane:1,lanex:1,edge:'wrap',wav:.5,wavf:1.2,wavs:2.5,exr:.2,exs:1}},
-  kawanan:{n:'Kawanan',d:'Pita bergerak bersama seperti kawanan burung atau ikan.',p:{sp:1.4,turn:.4,flock:.7,sep:1.2,exr:.3,exs:1.5}},
-  magnet:{n:'Magnet',d:'Kata tertarik ke pusat, berdesakan, lalu terlontar.',p:{sp:1,turn:.3,att:.8,burst:1.2,sep:.6,exr:.3}},
-  napas:{n:'Napas',d:'Seluruh kata mengembang dan mengempis seperti dada yang bernapas.',p:{sp:.3,turn:.2,burst:.6,att:.4,pulse:.12,pulf:1.2,exr:.2}},
-  asap:{n:'Asap',d:'Kata naik, berpilin, dan memudar seperti asap.',p:{sp:.8,turn:.3,g:.7,ga:-90,flow:.6,fsc:2,edge:'respawn',fade:.8,wav:.15,exr:.2}},
-  tumbuh:{n:'Tumbuh',d:'Huruf tumbuh di ujung pita seperti sulur yang merambat naik.',p:{sp:.7,turn:.6,curl:.2,g:.5,ga:-90,grow:1,edge:'respawn',exr:.2}},
-  detak:{n:'Detak',d:'Kata berdenyut serempak seperti detak jantung.',p:{sp:.15,turn:.2,pulse:.25,pulf:4,burst:.3,exr:.1}},
-  gempa:{n:'Gempa',d:'Kanvas diguncang berkala; kata terlempar lalu mereda.',p:{sp:.2,turn:.2,quake:1,jit:.05,exr:.2}},
-  spiral:{n:'Spiral',d:'Kata berpilin masuk ke pusat lalu lahir lagi di tepi.',p:{sp:1,turn:.1,vort:.9,att:.9,sink:1,exr:.1}},
-  pantul:{n:'Pantul',d:'Pita melesat lurus dan memantul di dinding seperti bola biliar.',p:{sp:2.2,turn:0,edge:'bounce',exr:0}},
-  naik:{n:'Melayang naik',d:'Kata naik pelan seperti balon atau lampion.',p:{sp:.6,turn:.3,g:.8,ga:-90,edge:'respawn',wav:.1,exr:.2}},
-  gelisah:{n:'Gelisah',d:'Arah berubah-ubah tanpa tenang; huruf bergetar.',p:{sp:.8,turn:2.5,wf:2,jit:.04,exr:1.2,exs:2,ext:2}},
-  tenun:{n:'Tenun',d:'Pita bergerak di jalur yang saling bersilang seperti benang tenun.',p:{sp:1,turn:0,lane:1,lanex:1,weave:1,edge:'wrap',exr:.1,exs:1}},
-  rasi:{n:'Rasi',d:'Kata hampir diam, dihubungkan garis tipis seperti rasi bintang.',p:{sp:.12,turn:.1,vort:.08,lines:1,sep:1.2,pulse:.04,pulf:.6,exr:.2,exs:1}},
-  pasang:{n:'Pasang-surut',d:'Semua kata terdorong ke satu sisi lalu kembali, seperti air pasang.',p:{sp:.5,turn:.2,g:.8,ga:0,tide:1,exr:.2}},
-  hening:{n:'Hening',d:'Hampir tanpa gerak; kata timbul dan tenggelam pelan.',p:{sp:.06,turn:.15,fade:.6,exr:0,pulse:.02}},
-  jatuh:{n:'Jatuh',d:'Kata jatuh, menghantam dasar, dan memantul makin rendah.',p:{sp:1.5,turn:.1,g:2,ga:90,free:1,edge:'bounce',exr:.1,exs:1}}
+  ular:{n:'Ular',d:'Pita terus melata dan melilit, kusut lalu terurai.',p:{clone:0.6,sp:.6,turn:1.2,curl:.35,exr:1,exs:4.5,ext:3.2}},
+  arus:{n:'Arus',d:'Kata hanyut mengikuti arus tak terlihat, lalu muncul lagi dari hulu.',p:{clone:0.4,sp:1.2,turn:.1,flow:1,exr:.2,exs:1.5,ext:.5,edge:'wrap',wav:.12,wavf:1.5}},
+  hujan:{n:'Hujan',d:'Pita jatuh miring seperti garis hujan dan terus berganti.',p:{clone:0.5,sp:2.4,turn:.05,g:1.4,ga:96,edge:'respawn',exr:.1,exs:1,ext:.2}},
+  angin:{n:'Angin',d:'Kata tersapu ke satu arah dan berkibar.',p:{clone:0.4,sp:2,turn:.15,g:1,ga:0,edge:'wrap',wav:.25,wavs:3,lane:.35,exs:2}},
+  pusaran:{n:'Pusaran',d:'Kata berputar mengelilingi pusat kanvas.',p:{clone:0.4,sp:1.2,turn:.1,vort:1.1,orb:.9,sep:1,att:0,exr:.3}},
+  orbit:{n:'Orbit',d:'Pita beredar pada lingkaran-lingkaran seperti planet.',p:{clone:0.3,sp:1,turn:0,orb:1,exr:.2,exs:1}},
+  gelombang:{n:'Gelombang',d:'Baris kata bergeser sementara gelombang menjalar di hurufnya.',p:{clone:0.4,sp:.6,turn:0,lane:1,lanex:1,edge:'wrap',wav:.5,wavf:1.2,wavs:2.5,exr:.2,exs:1}},
+  kawanan:{n:'Kawanan',d:'Pita bergerak bersama seperti kawanan burung atau ikan.',p:{clone:0.9,sp:1.4,turn:.4,flock:.7,sep:1.2,exr:.3,exs:1.5}},
+  magnet:{n:'Magnet',d:'Kata tertarik ke pusat, berdesakan, lalu terlontar.',p:{clone:0.5,sp:1,turn:.3,att:.8,burst:1.2,sep:.6,exr:.3}},
+  napas:{n:'Napas',d:'Seluruh kata mengembang dan mengempis seperti dada yang bernapas.',p:{clone:0.3,sp:.3,turn:.2,burst:.6,att:.4,pulse:.12,pulf:1.2,exr:.2}},
+  asap:{n:'Asap',d:'Kata naik, berpilin, dan memudar seperti asap.',p:{clone:0.6,sp:.8,turn:.3,g:.7,ga:-90,flow:.6,fsc:2,edge:'respawn',fade:.8,wav:.15,exr:.2}},
+  tumbuh:{n:'Tumbuh',d:'Huruf tumbuh di ujung pita seperti sulur yang merambat naik.',p:{clone:1.2,sp:.7,turn:.6,curl:.2,g:.5,ga:-90,grow:1,edge:'respawn',exr:.2}},
+  detak:{n:'Detak',d:'Kata berdenyut serempak seperti detak jantung.',p:{clone:0.3,sp:.15,turn:.2,pulse:.25,pulf:4,burst:.3,exr:.1}},
+  gempa:{n:'Gempa',d:'Kanvas diguncang berkala; kata terlempar lalu mereda.',p:{clone:0.8,sp:.2,turn:.2,quake:1,jit:.05,exr:.2}},
+  spiral:{n:'Spiral',d:'Kata berpilin masuk ke pusat lalu lahir lagi di tepi.',p:{clone:0.4,sp:1,turn:.1,vort:.9,att:.9,sink:1,exr:.1}},
+  pantul:{n:'Pantul',d:'Pita melesat lurus dan memantul di dinding seperti bola biliar.',p:{clone:0.5,sp:2.2,turn:0,edge:'bounce',exr:0}},
+  naik:{n:'Melayang naik',d:'Kata naik pelan seperti balon atau lampion.',p:{clone:0.4,sp:.6,turn:.3,g:.8,ga:-90,edge:'respawn',wav:.1,exr:.2}},
+  gelisah:{n:'Gelisah',d:'Arah berubah-ubah tanpa tenang; huruf bergetar.',p:{clone:0.7,sp:.8,turn:2.5,wf:2,jit:.04,exr:1.2,exs:2,ext:2}},
+  tenun:{n:'Tenun',d:'Pita bergerak di jalur yang saling bersilang seperti benang tenun.',p:{clone:0.5,sp:1,turn:0,lane:1,lanex:1,weave:1,edge:'wrap',exr:.1,exs:1}},
+  rasi:{n:'Rasi',d:'Kata hampir diam, dihubungkan garis tipis seperti rasi bintang.',p:{clone:0.4,sp:.12,turn:.1,vort:.08,lines:1,sep:1.2,pulse:.04,pulf:.6,exr:.2,exs:1}},
+  pasang:{n:'Pasang-surut',d:'Semua kata terdorong ke satu sisi lalu kembali, seperti air pasang.',p:{clone:0.3,sp:.5,turn:.2,g:.8,ga:0,tide:1,exr:.2}},
+  hening:{n:'Hening',d:'Hampir tanpa gerak; kata timbul dan tenggelam pelan.',p:{clone:0.08,sp:.06,turn:.15,fade:.6,exr:0,pulse:.02}},
+  jatuh:{n:'Jatuh',d:'Kata jatuh, menghantam dasar, dan memantul makin rendah.',p:{clone:0.5,sp:1.5,turn:.1,g:2,ga:90,free:1,edge:'bounce',exr:.1,exs:1}}
 };
 const genOf=k=>Object.assign({},BASE,MV[k]?MV[k].p:{});
 const clampG=g=>{const o={};Object.entries(PR).forEach(([k,[a,b]])=>{const v=+g[k];o[k]=cl(isFinite(v)?v:BASE[k],a,b)});o.edge=['steer','wrap','bounce','respawn'].includes(g.edge)?g.edge:'steer';return o};
@@ -411,7 +433,7 @@ function mergeLib(v){if(!v||!Array.isArray(v.genomes))return 0;let n=0;v.genomes
 /* ---------- keadaan ---------- */
 let cfg={pal:'konkret'},W=1920,H=1080,G=genOf('mengapung'),GT=G,cur={type:'mv',key:'mengapung',name:'Mengapung'},hist=[],gen=0,evoT=0,tuned=false;
 let TB=[],ALL=[],CAP=0,ROLL=false,NEXT=0,RQ=1,QT=0,FE=16,t=0,play=!RM,last=0,shake=0,qT=3,ptrS={x:0,y:0,on:false,last:-9},capT=0,recording=false,onEnd=null;
-function readCfg(){cfg={...cfg,title:$('ttl').value,author:$('aut').value,text:$('txt').value,font:$('fnt').value,cs:$('cs').value,sz:+$('sz').value,tbw:+$('tbw').value,cap:+$('cap').value,spd:+$('spd').value,en:+$('en').value,exc:$('exc').value,bgv:$('bgv').value,cbg:$('cbg').value,cink:$('cink').value,cac:$('cac').value,ptr:$('ptr').checked,vig:$('vig').checked,fmt:$('fmt').value,dur:+$('dur').value,evo:$('evo').checked,evoP:+$('evoP').value,evoR:+$('evoR').value,autoA:$('autoA').checked,blend:$('blend').checked}}
+function readCfg(){cfg={...cfg,title:$('ttl').value,author:$('aut').value,text:$('txt').value,font:$('fnt').value,cs:$('cs').value,sz:+$('sz').value,tbw:+$('tbw').value,cap:+$('cap').value,spd:+$('spd').value,en:+$('en').value,exc:$('exc').value,bgv:$('bgv').value,cbg:$('cbg').value,cink:$('cink').value,cac:$('cac').value,ptr:$('ptr').checked,vig:$('vig').checked,fmt:$('fmt').value,dur:+$('dur').value,evo:$('evo').checked,evoP:+$('evoP').value,evoR:+$('evoR').value,autoA:$('autoA').checked,blend:$('blend').checked,kl:$('kl').checked,klr:+$('klr').value,klm:+$('klm').value,klp:+$('klp').value,kll:+$('kll').value}}
 const fnt=s=>{const f=FONTS[cfg.font]||FONTS.jost;return `${f[1]} ${s}px "${f[0]}", ${f[2]}`};
 const caseOf=s=>cfg.cs==='besar'?s.toUpperCase():cfg.cs==='kecil'?s.toLowerCase():s;
 function applyPalette(){
@@ -469,12 +491,76 @@ function init(instant){
     return {txt,chars,len,fs,trail,head:{x:h.x,y:h.y},vx:Math.cos(a)*fs*.2,vy:Math.sin(a)*fs*.2,ex:0,seed:RS(i*23+9)*100,t0:instant?-9:i*stag,born:instant?-9:i*stag,next:2+RS(i*5)*8,
       dir:i%2?1:-1,lane:r,homeY:cy,or:M*(.1+.36*((i%6)/5)),grown:instant?len:0,mid:null,fx:0,fy:0,life:LIFE,die:ROLL?i*stag+3+(i/CAP)*LIFE:1e9};
   });
-  t=0;
+  t=0;BORN=0;MAXGEN=0;LOG=[];logDirty=true;
   if($('capInfo'))$('capInfo').textContent=ROLL?`Puisi ini punya ${ALL.length} pita. ${CAP} tampil sekaligus dan bergiliran, berurutan dari bait pertama, supaya gerak tetap halus.`:`${ALL.length} pita tampil sekaligus.`;
 }
 /* pita yang selesai masa tampilnya memudar, lalu diganti potongan puisi berikutnya tepat di tempatnya */
+/* ---------- kata hidup: kloning dan perkembangan kata ---------- */
+const VOW=/[aiueoAIUEO]/;
+const sukuOf=w=>w.match(/[^aiueoAIUEO]*[aiueoAIUEO]+(?:[^aiueoAIUEO]*$|[^aiueoAIUEO](?=[^aiueoAIUEO]))?/g)||[w];
+const pickW=ws=>ws[R()*ws.length|0];
+const MUT={
+  balik:{n:'dibalik',f:s=>{const ws=s.split(' '),i=R()*ws.length|0;ws[i]=[...ws[i]].reverse().join('');return ws.join(' ')}},
+  pecah:{n:'dipecah',f:s=>{const ws=s.split(' ').filter(w=>w.length>1);return ws.length>1?pickW(ws):s}},
+  suku:{n:'suku kata',f:s=>{const w=pickW(s.split(' ')),sk=sukuOf(w);if(sk.length<2)return w;const a=R()*(sk.length-1)|0,b=a+1+(R()*(sk.length-a-1)|0);return sk.slice(a,b+1).join('')}},
+  ulang:{n:'diulang',f:s=>{const w=pickW(s.split(' ').filter(x=>x.length>2).concat(s.split(' ')[0]));const sk=sukuOf(w);return R()<.5?w+'-'+w:sk[sk.length-1]+'-'+sk[sk.length-1]+' '+w}},
+  renggang:{n:'direnggangkan',f:s=>{const w=pickW(s.split(' '));return [...w].join(' ')}},
+  luruh:{n:'luruh',f:s=>s.length>3?s.slice(0,Math.max(2,Math.round(s.length*(.45+R()*.3)))):s},
+  tukar:{n:'suku ditukar',f:s=>{const w=pickW(s.split(' ')),sk=sukuOf(w);if(sk.length<2)return w;for(let i=sk.length-1;i>0;i--){const j=R()*(i+1)|0;[sk[i],sk[j]]=[sk[j],sk[i]]}return sk.join('')}},
+  kawin:{n:'kawin',f:(s,o)=>{if(!o)return s;const a=sukuOf(pickW(s.split(' '))),b=sukuOf(pickW(o.split(' ')));return a.slice(0,Math.max(1,Math.ceil(a.length/2))).join('')+b.slice(Math.floor(b.length/2)).join('')}}
+};
+const MKEYS=Object.keys(MUT);
+let BORN=0,MAXGEN=0,LOG=[];
+function measureChars(txt,fs){X.font=fnt(fs);const chars=[...txt].map(c=>({ch:c,w:X.measureText(c).width}));let s=0;chars.forEach(c=>{c.s=s+c.w/2;s+=c.w});return {chars,len:Math.max(s,fs*.6)}}
+function ensureTrail(r){
+  const P=r.trail;if(P.length<2)return;const need=r.len*1.2,have=P[P.length-1].d-P[0].d;if(have>=need)return;
+  const a=Math.atan2(P[0].y-P[1].y,P[0].x-P[1].x),sp=SPC(r),add=[];let x=P[0].x,y=P[0].y,d=P[0].d;
+  for(let L=0;L<need-have+sp;L+=sp){x+=Math.cos(a)*sp;y+=Math.sin(a)*sp;d-=sp;add.push({x,y,d})}
+  r.trail=add.reverse().concat(P);
+}
+function popMax(){return cfg.klp>0?cfg.klp:Math.min(96,Math.max(28,CAP*2.5))}
+function cloneOf(r,cause){
+  const gen=(r.gen||0)+1,base0=r.fs0||r.fs,fs=Math.max(base0*.55,r.fs*.9);
+  let txt=r.txt,how='salinan';
+  if(R()<cfg.klm){const others=TB.filter(o=>o!==r&&!o.dead);
+    for(let tr=0;tr<4;tr++){const k=MKEYS[R()*MKEYS.length|0],o=others.length?others[R()*others.length|0].txt:null;
+      const v=MUT[k].f(txt,o);if(v&&v.trim()&&v.trim()!==txt){txt=caseOf(v.trim());how=MUT[k].n;break}}}
+  const m=measureChars(txt,fs),side=R()<.5?-1:1,a=Math.atan2(r.vy,r.vx)+side*(.45+R()*.6),sp=Math.max(r.fs*.3,Math.hypot(r.vx,r.vy));
+  const c={...r,txt,chars:m.chars,len:m.len,fs,fs0:base0,gen,parent:r,clone:true,dead:false,how,
+    trail:r.trail.map(q=>({x:q.x,y:q.y,d:q.d})),head:{x:r.head.x,y:r.head.y},mid:null,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+    fx:0,fy:0,ex:1,t0:-9,born:t,grown:0,die:t+cfg.kll*(.75+R()*.5),next:3+R()*6,seed:R()*100,dir:-r.dir};
+  ensureTrail(c);
+  {const ca=Math.cos(-side*.35),sa=Math.sin(-side*.35),vx=r.vx;r.vx=vx*ca-r.vy*sa;r.vy=vx*sa+r.vy*ca}r.ex=Math.max(r.ex,.8);
+  BORN++;MAXGEN=Math.max(MAXGEN,gen);LOG.unshift({from:r.txt,to:txt,how,gen,cause});LOG.length=Math.min(LOG.length,6);logDirty=true;
+  return c;
+}
+let logDirty=false;
+function lifeStep(dt){
+  if(!cfg.kl){if(TB.some(r=>r.clone)){TB.forEach(r=>{if(r.clone&&r.die>t)r.die=t})}}
+  const births=[],cap=popMax(),near=cfg.ptr&&ptrS.on&&t-ptrS.last<1.5,pr=Math.min(W,H)*.12;
+  if(cfg.kl&&TB.length<cap){
+    const lam=.07*G.clone*cfg.klr;
+    for(const r of TB){
+      if(r.dead||t-r.born<2.5||t<r.t0+2||(r.gen||0)>=7||t>r.die-1.5)continue;
+      let cause=null;
+      if(R()<lam*dt*(r.clone?.7:1))cause='spontan';
+      else if(near&&cfg.klr>0&&Math.hypot(r.head.x-ptrS.x,r.head.y-ptrS.y)<pr&&R()<dt*1.2*Math.min(1.5,cfg.klr))cause='disentuh';
+      if(cause&&TB.length+births.length<cap)births.push(cloneOf(r,cause));
+    }
+  }
+  if(births.length)TB.push(...births);
+  let gone=false;for(const r of TB)if(r.clone&&t>r.die+1.1){r.dead=true;gone=true}
+  if(gone)TB=TB.filter(r=>!r.dead);
+}
+function renderLife(){
+  if(EMBED)return;
+  const n=TB.filter(r=>r.clone).length;
+  $('klStat').innerHTML=`<b>${n}</b> klon hidup · <b>${BORN}</b> lahir · generasi tertinggi <b>${MAXGEN}</b> · populasi maks ${Math.round(popMax())}`;
+  if(!logDirty)return;logDirty=false;
+  $('klLog').replaceChildren(...LOG.map(l=>{const li=document.createElement('li'),a=document.createElement('span');a.textContent=`${l.from} → `;const b=document.createElement('b');b.textContent=l.to;a.append(b);const m=document.createElement('small');m.textContent=`${l.how} · g${l.gen}${l.cause==='disentuh'?' · disentuh':''}`;li.append(a,m);return li}));
+}
 function rollOver(r){
-  if(!ROLL||t<r.die+1.1)return;
+  if(r.clone||!ROLL||t<r.die+1.1)return;
   const A=ALL[NEXT%ALL.length];NEXT++;r.txt=A.txt;r.chars=A.chars;r.len=A.len;r.mid=null;
   straightTrail(r,r.head.x,r.head.y,Math.atan2(r.vy,r.vx));r.born=t;r.grown=0;r.die=t+r.life*(.8+R()*.4);r.ex=0;
 }
@@ -544,6 +630,7 @@ function step(dt){
     r.ex=Math.max(0,r.ex-dt*.16*(1.6-Math.min(1.2,E*.6)));
     rollOver(r);
   }
+  lifeStep(dt);
   shake*=Math.pow(.03,dt);
 }
 function draw(){
@@ -557,7 +644,8 @@ function draw(){
   const pad=M*.1,COLS=[];let curF=0,curC='';X.textAlign='center';X.textBaseline='alphabetic';
   for(const r of TB){
     const app=sm((t-r.t0)/.6)*sm((t-r.born)/.6)*(1-sm((t-r.die)/1));if(app<=0)continue;
-    const lvl=Math.round(sm(r.ex*1.4)*6),col=COLS[lvl]||(COLS[lvl]=css(mx(INK,exCol,lvl/6)));
+    const gq=Math.min(r.gen||0,6),lvl=Math.round(sm(r.ex*1.4)*6),ck=lvl*8+gq,col=COLS[ck]||(COLS[ck]=css(mx(mx(INK,EM,gq*.09),exCol,lvl/6)));
+    if(r.clone&&r.parent&&!r.parent.dead&&t-r.born<1.6&&Math.hypot(r.parent.head.x-r.head.x,r.parent.head.y-r.head.y)<M*.25){const pa=r.parent.head,ba=(1-(t-r.born)/1.6)*.7;X.setTransform(RQ,0,0,RQ,RQ*sx0,RQ*sy0);X.globalAlpha=ba;X.strokeStyle=css(EM);X.lineWidth=Math.max(1,M*.0015);X.setLineDash([M*.004,M*.005]);X.beginPath();X.moveTo(pa.x,pa.y);X.lineTo(r.head.x,r.head.y);X.stroke();X.setLineDash([]);curC=''}
     if(r.fs!==curF){curF=r.fs;X.font=fnt(curF)}if(col!==curC){curC=col;X.fillStyle=col}
     const fadeA=lp(1,.15+.85*(.5+.5*Math.sin(t*.55+r.seed)),G.fade);
     const P=r.trail,h=r.head;let k=P.length-1,sS=h,sE=P[k],sL=Math.hypot(h.x-sE.x,h.y-sE.y),base=0;
@@ -645,7 +733,7 @@ function loop(now){
     if(cfg.evo){evoT+=dt;if(evoT>cfg.evoP){evoT=0;evolve(false)}}
     {const n=Math.max(1,Math.ceil(dt*60-.01));for(let i=0;i<n;i++)step(dt/n)}
     if(recording&&t>=cfg.dur){play=false;ui();onEnd&&onEnd()}
-    if(!EMBED&&(capT+=dt)>.5){capT=0;$('now').textContent=cur.name;$('nowd').textContent=`${TB.length} pita kata · ${TB.filter(r=>r.ex>.4).length} terbangun${cfg.evo?' · berkembang tiap '+cfg.evoP+' detik':''}`}
+    if(!EMBED&&(capT+=dt)>.5){capT=0;renderLife();$('now').textContent=cur.name;$('nowd').textContent=`${TB.length} pita kata${cfg.kl?' · '+TB.filter(r=>r.clone).length+' klon':''} · ${TB.filter(r=>r.ex>.4).length} terbangun${cfg.evo?' · berkembang tiap '+cfg.evoP+' detik':''}`}
   }
   draw();requestAnimationFrame(loop);
 }
@@ -712,7 +800,7 @@ $('libIm').addEventListener('change',async e=>{const f=e.target.files&&e.target.
 const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function embedCfg(){
   const liked=LIB.genomes.slice(0,12).map(g=>({id:g.id,name:g.name,from:g.from,gen:g.gen,g:Object.fromEntries(Object.entries(g.g).map(([k,v])=>[k,typeof v==='number'?+v.toFixed(3):v]))}));
-  return {j:cfg.title,a:cfg.author,t:cfg.text,g:Object.fromEntries(Object.entries(GT).map(([k,v])=>[k,typeof v==='number'?+v.toFixed(3):v])),n:cur.name,p:cfg.pal,c:[cfg.cbg,cfg.cink,cfg.cac],f:cfg.font,cs:cfg.cs,sz:cfg.sz,w:cfg.tbw,k:cfg.cap,s:cfg.spd,e:cfg.en,x:cfg.exc,b:cfg.bgv,v:cfg.vig?1:0,evo:$('eEvo').checked?1:0,ep:cfg.evoP,er:cfg.evoR,lbl:$('eLbl').checked?1:0,lib:{genomes:liked,assoc:LIB.assoc}};
+  return {j:cfg.title,a:cfg.author,t:cfg.text,g:Object.fromEntries(Object.entries(GT).map(([k,v])=>[k,typeof v==='number'?+v.toFixed(3):v])),n:cur.name,p:cfg.pal,c:[cfg.cbg,cfg.cink,cfg.cac],f:cfg.font,cs:cfg.cs,sz:cfg.sz,w:cfg.tbw,k:cfg.cap,s:cfg.spd,e:cfg.en,x:cfg.exc,b:cfg.bgv,v:cfg.vig?1:0,evo:$('eEvo').checked?1:0,ep:cfg.evoP,er:cfg.evoR,lbl:$('eLbl').checked?1:0,kl:[cfg.kl?1:0,cfg.klr,cfg.klm,cfg.klp,cfg.kll],lib:{genomes:liked,assoc:LIB.assoc}};
 }
 function buildEmbed(){
   if(EMBED)return;
@@ -726,21 +814,22 @@ $('ecopy').addEventListener('click',async()=>{buildEmbed();try{await navigator.c
 
 /* ---------- simpan pengaturan ---------- */
 const SKEY='kp13.studio';
-const IDS=['ttl','aut','txt','fnt','cs','sz','tbw','cap','spd','en','exc','bgv','cbg','cink','cac','fmt','dur','evoP','evoR','host','esz'],CKS=['ptr','vig','evo','autoA','blend','eEvo','eLbl'];
+const IDS=['ttl','aut','txt','fnt','cs','sz','tbw','cap','spd','en','exc','bgv','cbg','cink','cac','fmt','dur','evoP','evoR','host','esz','klr','klm','klp','kll'],CKS=['ptr','vig','evo','kl','autoA','blend','eEvo','eLbl'];
 function saveSet(){if(EMBED)return;try{const o={pal:cfg.pal,cur,GT};IDS.forEach(i=>o[i]=$(i).value);CKS.forEach(i=>o[i]=$(i).checked);localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function loadSet(){try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(!o)return null;IDS.forEach(i=>{if(o[i]!=null)$(i).value=o[i]});CKS.forEach(i=>{if(typeof o[i]==='boolean')$(i).checked=o[i]});if(o.pal)cfg.pal=o.pal;return o}catch(e){return null}}
 
 /* ---------- panel: isi pilihan ---------- */
 const fsel=$('fnt'),grp={};Object.entries(FONTS).forEach(([k,f])=>{if(!grp[f[3]]){grp[f[3]]=document.createElement('optgroup');grp[f[3]].label=f[3];fsel.append(grp[f[3]])}const o=document.createElement('option');o.value=k;o.textContent=f[0]+(k==='jostb'?' tebal':'');grp[f[3]].append(o)});
 function renderPal(){$('pal').replaceChildren(...Object.entries(PAL).map(([k,p])=>{const b=document.createElement('button');b.type='button';b.className=cfg.pal===k?'on':'';b.setAttribute('aria-pressed',cfg.pal===k);const i=document.createElement('i');[p.bg[0],p.ink,p.co].forEach(c=>{const s=document.createElement('span');s.style.background=c;i.append(s)});b.append(i,document.createTextNode(p.n));b.addEventListener('click',()=>{cfg.pal=k;$('cbg').value=p.bg[0];$('cink').value=p.ink;$('cac').value=p.ac;readCfg();applyPalette();renderPal();saveSet();buildEmbed()});return b}))}
-const lbl=()=>{$('szv').textContent=Math.round($('sz').value*100)+'%';$('spdv').textContent=Math.round($('spd').value*100)+'%';$('env').textContent=Math.round($('en').value*100)+'%';$('evoRv').textContent=Math.round($('evoR').value*100)+'%'};
+const lbl=()=>{$('szv').textContent=Math.round($('sz').value*100)+'%';$('spdv').textContent=Math.round($('spd').value*100)+'%';$('env').textContent=Math.round($('en').value*100)+'%';$('evoRv').textContent=Math.round($('evoR').value*100)+'%';$('klrv').textContent=Math.round($('klr').value*100)+'%';$('klmv').textContent=Math.round($('klm').value*100)+'%'};
 
 /* ---------- peristiwa ---------- */
 let anaT=0;
 ['ttl','txt'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(anaT);anaT=setTimeout(()=>{readCfg();saveSet();restart();autoPick()},700)}));
 $('aut').addEventListener('input',()=>{readCfg();saveSet();buildEmbed()});
 ['fnt','cs','sz','tbw','cap','fmt'].forEach(id=>$(id).addEventListener('change',()=>{lbl();saveSet();restart();buildEmbed()}));
-['spd','en','evoR','sz'].forEach(id=>$(id).addEventListener('input',()=>{lbl();readCfg();saveSet()}));
+['spd','en','evoR','sz','klr','klm'].forEach(id=>$(id).addEventListener('input',()=>{lbl();readCfg();saveSet();buildEmbed()}));
+['kl','klp','kll'].forEach(id=>$(id).addEventListener('change',()=>{readCfg();saveSet();buildEmbed()}));
 ['exc','bgv','ptr','vig','evo','evoP','dur','autoA','blend'].forEach(id=>$(id).addEventListener('change',()=>{readCfg();applyPalette();saveSet();buildEmbed()}));
 ['cbg','cink','cac'].forEach(id=>$(id).addEventListener('input',()=>{cfg.pal='custom';readCfg();applyPalette();renderPal();saveSet();buildEmbed()}));
 ['host','esz','eEvo','eLbl'].forEach(id=>$(id).addEventListener(id==='host'?'input':'change',()=>{saveSet();buildEmbed()}));
@@ -761,7 +850,7 @@ let EMBED_LOCK=false;
     let c={};try{const s=Q.get('c');if(s)c=JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){}
     if(Q.get('judul'))c.j=Q.get('judul');if(Q.get('teks'))c.t=Q.get('teks');
     if(c.j!=null)$('ttl').value=c.j;if(c.a!=null)$('aut').value=c.a;if(c.t!=null)$('txt').value=c.t;
-    if(c.f&&FONTS[c.f])$('fnt').value=c.f;if(c.cs)$('cs').value=c.cs;if(c.sz)$('sz').value=c.sz;if(c.w)$('tbw').value=c.w;if(c.k!=null)$('cap').value=c.k;if(c.s)$('spd').value=c.s;if(c.e!=null)$('en').value=c.e;if(c.x)$('exc').value=c.x;if(c.b)$('bgv').value=c.b;$('vig').checked=!!c.v;
+    if(c.f&&FONTS[c.f])$('fnt').value=c.f;if(c.cs)$('cs').value=c.cs;if(c.sz)$('sz').value=c.sz;if(c.w)$('tbw').value=c.w;if(c.k!=null)$('cap').value=c.k;if(c.s)$('spd').value=c.s;if(c.e!=null)$('en').value=c.e;if(c.x)$('exc').value=c.x;if(c.b)$('bgv').value=c.b;$('vig').checked=!!c.v;if(Array.isArray(c.kl)){$('kl').checked=!!c.kl[0];$('klr').value=c.kl[1];$('klm').value=c.kl[2];$('klp').value=c.kl[3];$('kll').value=c.kl[4]}
     if(Array.isArray(c.c)){$('cbg').value=c.c[0];$('cink').value=c.c[1];$('cac').value=c.c[2]}
     cfg.pal=c.p||'konkret';$('evo').checked=c.evo!==0&&Q.get('evo')!=='0';if(c.ep)$('evoP').value=c.ep;if(c.er)$('evoR').value=c.er;
     if(c.lib)mergeLib(c.lib);
