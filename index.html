@@ -118,6 +118,9 @@ body.lock{overflow:hidden}
 .sl.a img,.sl.a video{animation:settle 1.6s cubic-bezier(.2,.7,.2,1)}
 @keyframes settle{from{transform:scale(1.08)}}
 .sl.ct img,.sl.ct video{object-fit:contain}
+.snd{position:absolute;left:14px;bottom:14px;z-index:4;display:flex;align-items:center;gap:7px;background:var(--lime);color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:7px 13px 7px 10px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;transition:background .2s,color .2s}
+.snd:hover,.snd.on{background:var(--ink);color:var(--lime)}
+.snd .w{display:none}.snd.on .w{display:inline}.snd.on .x{display:none}
 .sl.coral{background:#F26A62}.sl.soft{background:var(--soft)}
 .frame .edge{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--lime);z-index:4;left:-10px;pointer-events:none}
 .frame .edge.go{animation:edge .95s cubic-bezier(.75,0,.2,1)}
@@ -477,7 +480,7 @@ $('#list').innerHTML = D.map((p, i) => {
   const sl = p.g.map((g, j) => {
     const r = g.w / g.h, vid = /\.mp4$/.test(g.s), ct = r < 1.15 || r > 1.95;
     const media = vid
-      ? `<video data-src="${esc(g.s)}" poster="${esc(g.p || '')}" muted playsinline loop preload="none"></video>`
+      ? `<video data-src="${esc(g.s)}" poster="${esc(g.p || '')}" muted playsinline loop preload="none"></video><button class="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="x" d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Suara</span></button>`
       : `<img src="${esc(g.s)}" alt="${esc(g.c)}" loading="${i < 1 ? 'eager' : 'lazy'}" width="${g.w}" height="${g.h}">`;
     return `<div class="sl${j ? '' : ' a'}${ct ? ' ct' : ''}${vid && /duabelas/.test(g.s) ? ' coral' : ''}">${media}</div>`;
   }).join('');
@@ -497,6 +500,10 @@ $('#list').innerHTML = D.map((p, i) => {
   </article>`;
 }).join('');
 
+let SND = false;
+const curV = o => o.sl[o.k].querySelector('video');
+const hold = o => RM || !o.vis || o.hold || (SND && !!curV(o));
+const setSnd = on => { SND = on; document.querySelectorAll('.sl video').forEach(v => { v.muted = !on; v.loop = !on; }); document.querySelectorAll('.snd').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Suara nyala' : 'Suara'; }); P.forEach(o => { o.pr.classList.toggle('ps', hold(o)); const v = curV(o); if (v && o.vis) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } }); };
 const P = [...document.querySelectorAll('.pj')].map(el => {
   const i = +el.dataset.i;
   const o = { el, i, p: D[i], k: 0, frame: el.querySelector('.frame'), sl: [...el.querySelectorAll('.sl')], edge: el.querySelector('.edge'),
@@ -522,15 +529,17 @@ const P = [...document.querySelectorAll('.pj')].map(el => {
   o.run = () => {
     const b = o.bar; b.classList.remove('on'); void b.offsetWidth;
     const v = o.sl[o.k].querySelector('video'); let d = 5;
-    if (v) { if (!v.src) v.src = v.dataset.src; d = 12; if (o.vis) v.play().catch(() => {}); }
+    if (v) { if (!v.src) v.src = v.dataset.src; v.muted = !SND; v.loop = !SND; d = 12; if (o.vis) v.play().catch(() => {}); }
     b.style.setProperty('--d', d + 's'); b.classList.add('on');
-    o.pr.classList.toggle('ps', RM || !o.vis || o.hold);
+    o.pr.classList.toggle('ps', hold(o));
   };
   o.bar.addEventListener('animationend', () => { if (!RM) o.go(o.k + 1, 1); });
   o.frame.addEventListener('click', () => o.go(o.k + 1, 1));
   o.th.forEach((t, j) => t.addEventListener('click', () => o.go(j)));
   el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { o.hold = true; o.pr.classList.add('ps'); } });
-  el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { o.hold = false; o.pr.classList.toggle('ps', RM || !o.vis); } });
+  el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { o.hold = false; o.pr.classList.toggle('ps', hold(o)); } });
+  el.querySelectorAll('.snd').forEach(b => { b.addEventListener('click', e => { e.stopPropagation(); setSnd(!SND); }); b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('pointerup', e => e.stopPropagation()); });
+  el.querySelectorAll('.sl video').forEach(v => v.addEventListener('ended', () => { if (SND && curV(o) === v) o.go(o.k + 1, 1); }));
   let sx = null;
   o.frame.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
   o.frame.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) { e.stopPropagation(); o.go(o.k + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); } });
@@ -541,7 +550,7 @@ const P = [...document.querySelectorAll('.pj')].map(el => {
 const io = new IntersectionObserver(es => es.forEach(e => {
   const o = P[+e.target.dataset.i]; o.vis = e.isIntersecting; o.el.classList.toggle('in', o.vis);
   const v = o.sl[o.k].querySelector('video'); if (v) { if (o.vis) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }
-  o.pr.classList.toggle('ps', RM || !o.vis || o.hold);
+  o.pr.classList.toggle('ps', hold(o));
 }), { threshold: .5 });
 P.forEach(o => io.observe(o.el));
 
