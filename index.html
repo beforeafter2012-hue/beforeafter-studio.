@@ -227,6 +227,12 @@ body.lock{overflow:hidden}
 .kp .ex button{font-size:12px;color:#c9cbd1;border:1px solid #30333b;padding:5px 10px;border-radius:999px}
 .kp .ex button:hover{border-color:var(--lime);color:var(--lime)}
 @media(max-width:900px){.kp .kg{grid-template-columns:minmax(0,1fr)}.kp .scr{aspect-ratio:4/5}.kp .vis{order:-1}}
+/* profile */
+.pf{margin:clamp(70px,12vh,140px) var(--px) 0;border-top:2px solid var(--ink);padding-top:clamp(24px,4vh,40px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:clamp(20px,3vw,48px)}
+.pf h2{margin:0;font-size:clamp(28px,3.4vw,52px);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.pf .pl{margin:0;font-size:clamp(20px,2vw,30px);font-weight:800;letter-spacing:-.015em;line-height:1.2;max-width:32ch;text-wrap:pretty}
+.pf .pt{margin:18px 0 0;font-size:16px;line-height:1.6;max-width:62ch;color:#555}
+@media(max-width:900px){.pf{grid-template-columns:minmax(0,1fr)}}
 /* footer */
 .ft{padding:clamp(70px,12vh,140px) 0 28px;overflow:hidden}
 .mq{display:flex;white-space:nowrap;font-weight:900;font-size:clamp(56px,11vw,190px);line-height:1;letter-spacing:-.025em}
@@ -340,6 +346,14 @@ semuanya jadi cahaya</textarea>
   <div class="ahd"><h2>Arsip</h2><p>Karya lain sejak 2012, dipilah per kategori. Klik satu judul untuk melihat gambar dan ceritanya.</p></div>
   <div class="cats" id="cats" role="tablist" aria-label="Kategori arsip"></div>
   <div class="rows" id="rows" role="tabpanel"></div>
+</section>
+
+<section class="pf" id="profil" aria-labelledby="pfT">
+  <h2 id="pfT">Profil</h2>
+  <div>
+    <p class="pl">beforeAfter Studio adalah studio kreatif di Sigi, Sulawesi Tengah, yang berkarya sejak 2012.</p>
+    <p class="pt">Kami mengerjakan tata letak buku dan publikasi, desain visual dan branding, fotografi, serta video dan motion graphic. Banyak karya kami berangkat dari Sulawesi Tengah: buku panduan daerah, dokumentasi budaya, dan Kamus Motif Kaudern. Kami bekerja bersama penerbit dan penulis, pelaku usaha, lembaga, dan komunitas.</p>
+  </div>
 </section>
 </main>
 
